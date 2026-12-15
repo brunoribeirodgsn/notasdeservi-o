@@ -5,10 +5,22 @@ const isAuthed = (req) => {
   if (!m || !process.env.APP_PASSWORD || !process.env.SESSION_SECRET) return false;
   return crypto.timingSafeEqual(Buffer.from(m[1]), Buffer.from(token()));
 };
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-const redis = async (cmd) => {
-  const r = await fetch(URL_, { method: 'POST', headers: { Authorization: 'Bearer ' + TOK }, body: JSON.stringify(cmd) });
-  return (await r.json()).result;
+// Supabase (acesso só pelo servidor, com a chave service_role das variáveis da Vercel)
+const SB = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const H = () => ({ apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' });
+const getDb = async () => {
+  const r = await fetch(`${SB}/rest/v1/notas_db?id=eq.main&select=data`, { headers: H() });
+  if (!r.ok) throw new Error('get');
+  const rows = await r.json();
+  return rows[0] ? rows[0].data : null;
 };
-module.exports = { crypto, token, isAuthed, redis };
+const setDb = async (data) => {
+  const r = await fetch(`${SB}/rest/v1/notas_db?on_conflict=id`, {
+    method: 'POST',
+    headers: { ...H(), Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ id: 'main', data, updated_at: new Date().toISOString() }),
+  });
+  if (!r.ok) throw new Error('set');
+};
+module.exports = { crypto, token, isAuthed, getDb, setDb };
