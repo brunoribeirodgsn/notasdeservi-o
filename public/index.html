@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notas de Serviço</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#eceff1;--card:#fff;--ink:#1b2430;--mut:#66727f;--line:#d5dadf;--ac:#0f6b5e;--wa:#b7791f;--rd:#b3372f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+header{background:var(--ink);color:#fff;display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:600;margin-right:auto}
+nav button{background:none;border:0;color:#aeb8c2;font:inherit;padding:8px 12px;cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:#fff;border-color:#5fd1bd}
+#sync{font-size:12px;color:#aeb8c2}
+main{max-width:980px;margin:20px auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mut)}
+input,textarea,select{width:100%;padding:8px;border:1px solid var(--line);border-radius:4px;font:inherit;color:var(--ink);background:#fff;margin-top:3px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.sw{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--ink);font-size:14px}
+.sw input{width:auto;margin:0}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:4px}
+td{padding:4px;vertical-align:middle}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:4px;padding:9px 16px;font:inherit;cursor:pointer}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.rd{background:#fff;color:var(--rd);border:1px solid var(--line)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.tot{text-align:right;font-size:14px}
+.tot b{font-size:22px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tag{font-size:12px;padding:2px 8px;border-radius:10px;color:#fff;cursor:pointer;border:0}
+.tag.fazer{background:var(--wa)}.tag.feito{background:var(--ac)}
+.hide{display:none}
+#print{display:none}
+/* Folha A4 */
+.pg{width:210mm;min-height:297mm;padding:16mm;background:#fff;color:#111;font:11pt/1.4 "Segoe UI",Arial,sans-serif}
+.pg h1{font-size:20pt;margin:0}
+.pg .top{display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:8mm;margin-bottom:8mm}
+.pg .sm{font-size:9.5pt;color:#444}
+.pg table{margin:6mm 0}
+.pg th{border-bottom:1px solid #111;color:#111;padding:6px 4px}
+.pg td{border-bottom:1px solid #ddd;padding:6px 4px}
+.pg .r{text-align:right}
+.pg .box{border:1px solid #111;padding:4mm;margin-top:8mm}
+@page{size:A4 portrait;margin:0}
+@media print{
+ body{background:#fff}
+ body>*:not(#print){display:none!important}
+ #print{display:block}
+ .pg{margin:0}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>Notas de Serviço</h1>
+ <nav>
+  <button data-v="nova" class="on">Nova nota</button>
+  <button data-v="lista">Notas salvas</button>
+  <button data-v="cli">Clientes</button>
+  <button data-v="cfg">Meus dados</button>
+ </nav>
+ <span id="sync"></span>
+</header>
+<div id="login" style="display:none;position:fixed;inset:0;background:var(--ink);align-items:center;justify-content:center;z-index:9"><div class="card" style="width:320px;margin:0"><h2>Entrar</h2><label>Senha<input type="password" id="pw"></label><p id="loginErr" style="color:var(--rd);margin:8px 0;min-height:1.4em"></p><button class="btn" id="loginBtn" style="width:100%">Entrar</button></div></div>
+<main>
+ <section id="v-nova"></section>
+ <section id="v-lista" class="hide"></section>
+ <section id="v-cli" class="hide"></section>
+ <section id="v-cfg" class="hide"></section>
+</main>
+<div id="print"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fdate=d=>d?d.split('-').reverse().join('/'):'—';
+let db={cfg:{nome:'',doc:'',tel:'',email:'',pix:'',banco:'',next:1},notas:[]};
+db.clientes=[];
+let cur=null,loaded=false;
+
+/* ---- armazenamento: banco na nuvem (Vercel) ---- */
+const sync=t=>$('#sync').textContent=t;
+function login(){$('#login').style.display='flex';$('#pw').focus()}
+async function persist(){
+ if(!loaded){sync('Não conectado — nada foi salvo');return}
+ sync('Salvando…');
+ try{
+  const r=await fetch('/api/db',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(db)});
+  if(r.status===401){login();return}
+  sync(r.ok?'Salvo na nuvem ✓':'Erro ao salvar');
+ }catch(e){sync('Sem conexão — não salvou')}
+}
+let tm;const persistSoon=()=>{clearTimeout(tm);tm=setTimeout(persist,600)};
+async function init(){
+ try{
+  const r=await fetch('/api/db');
+  if(r.status===401){login();return}
+  if(!r.ok)throw 0;
+  const d=await r.json();if(d&&d.notas)db=d;
+  db.clientes=db.clientes||[];loaded=true;sync('Conectado ✓');
+ }catch(e){sync('Sem conexão com o banco')}
+ draw();
+}
+$('#loginBtn').onclick=async()=>{
+ const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senha:$('#pw').value})});
+ if(r.ok){$('#login').style.display='none';$('#pw').value='';$('#loginErr').textContent='';init()}else $('#loginErr').textContent='Senha incorreta';
+};
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#loginBtn').click()};
+
+/* ---- modelo ---- */
+const num=n=>String(n).padStart(3,'0');
+function nova(){
+ return{id:Date.now(),num:num(db.cfg.next),isNew:true,status:'fazer',
+  cliente:{nome:'',doc:'',tel:'',email:''},evento:{on:false,nome:''},ini:'',fim:'',
+  itens:[{d:'',q:1,v:0}],desc:{on:false,tipo:'%',val:0},obs:''};
+}
+function calc(n){
+ const sub=n.itens.reduce((s,i)=>s+(+i.q||0)*(+i.v||0),0);
+ let d=0;if(n.desc.on)d=n.desc.tipo==='%'?sub*(+n.desc.val||0)/100:(+n.desc.val||0);
+ d=Math.min(d,sub);return{sub,d,total:sub-d};
+}
+
+/* ---- telas ---- */
+function show(v){
+ document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));
+ $('#v-'+v).classList.remove('hide');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.v);draw()});
+
+function draw(){drawNova();drawLista();drawCli();drawCfg()}
+
+function drawNova(){
+ if(!cur)cur=nova();
+ const n=cur,t=calc(n);
+ $('#v-nova').innerHTML=`
+ <div class="card"><h2>Nota N.º ${n.num} ${n.isNew?'':'(editando)'}</h2>
+  <div class="g">
+   <label>Cliente cadastrado<select id="selCli"><option value="">— escolher —</option>${db.clientes.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select></label>
+   <label>Cliente<input data-k="cliente.nome" value="${esc(n.cliente.nome)}"></label>
+   <label>CPF/CNPJ<input data-k="cliente.doc" value="${esc(n.cliente.doc)}"></label>
+   <label>Telefone<input data-k="cliente.tel" value="${esc(n.cliente.tel)}"></label>
+   <label>E-mail<input data-k="cliente.email" value="${esc(n.cliente.email)}"></label>
+   <label>Data de início<input type="date" data-k="ini" value="${n.ini}"></label>
+   <label>Data de término<input type="date" data-k="fim" value="${n.fim}"></label>
+  </div>
+  <div style="margin-top:14px">
+   <div class="sw"><input type="checkbox" id="evOn" ${n.evento.on?'checked':''}><label for="evOn" style="color:inherit">Nota de evento</label></div>
+   ${n.evento.on?`<label>Nome do evento<input data-k="evento.nome" value="${esc(n.evento.nome)}"></label>`:''}
+  </div>
+ </div>
+ <div class="card"><h2>Serviços</h2>
+  <table><tr><th>Descrição</th><th style="width:80px">Qtd</th><th style="width:130px">Valor un.</th><th style="width:120px" class="tot">Subtotal</th><th style="width:40px"></th></tr>
+  ${n.itens.map((i,x)=>`<tr>
+   <td><input data-i="${x}" data-f="d" value="${esc(i.d)}"></td>
+   <td><input type="number" min="0" step="any" data-i="${x}" data-f="q" value="${i.q}"></td>
+   <td><input type="number" min="0" step="0.01" data-i="${x}" data-f="v" value="${i.v}"></td>
+   <td class="tot">${brl(i.q*i.v)}</td>
+   <td><button class="btn rd sm" data-del="${x}" title="Remover">✕</button></td></tr>`).join('')}
+  </table>
+  <button class="btn sec sm" id="add">+ Adicionar serviço</button>
+  <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+  <div class="sw"><input type="checkbox" id="dOn" ${n.desc.on?'checked':''}><label for="dOn" style="color:inherit">Aplicar desconto</label></div>
+  ${n.desc.on?`<div class="g" style="max-width:360px;margin-bottom:12px">
+    <label>Tipo<select data-k="desc.tipo"><option ${n.desc.tipo==='%'?'selected':''}>%</option><option ${n.desc.tipo==='R$'?'selected':''}>R$</option></select></label>
+    <label>Valor do desconto<input type="number" min="0" step="any" data-k="desc.val" value="${n.desc.val}"></label></div>`:''}
+  <div class="tot">Subtotal: ${brl(t.sub)}<br>${n.desc.on?`Desconto: − ${brl(t.d)}<br>`:''}Total: <b>${brl(t.total)}</b></div>
+  <label style="margin-top:12px">Observações<textarea rows="2" data-k="obs">${esc(n.obs)}</textarea></label>
+  <div class="bar">
+   <button class="btn" id="save">Salvar nota</button>
+   <button class="btn sec" id="pdf">Gerar PDF (A4)</button>
+   <button class="btn sec" id="clr">Nova nota em branco</button>
+  </div>
+ </div>`;
+ bindNova();
+}
+function setK(o,k,v){const p=k.split('.');let t=o;while(p.length>1)t=t[p.shift()];t[p[0]]=v}
+function bindNova(){
+ const root=$('#v-nova');
+ root.querySelectorAll('[data-k]').forEach(e=>e.oninput=()=>{
+  setK(cur,e.dataset.k,e.type==='number'?+e.value:e.value);
+  if(e.dataset.k.startsWith('desc'))drawNova();
+ });
+ // selects reabrem a tela; inputs numéricos de desconto redesenham ao sair do campo
+ root.querySelectorAll('[data-i]').forEach(e=>{
+  e.oninput=()=>{cur.itens[e.dataset.i][e.dataset.f]=e.type==='number'?+e.value:e.value};
+  e.onchange=()=>drawNova();
+ });
+ root.querySelectorAll('[data-k^="desc"]').forEach(e=>e.onchange=()=>drawNova());
+ $('#selCli').onchange=e=>{const c=db.clientes.find(x=>x.id==e.target.value);if(c){cur.cliente={nome:c.nome,doc:c.doc,tel:c.tel,email:c.email};drawNova()}};
+ $('#evOn').onchange=e=>{cur.evento.on=e.target.checked;drawNova()};
+ $('#dOn').onchange=e=>{cur.desc.on=e.target.checked;drawNova()};
+ $('#add').onclick=()=>{cur.itens.push({d:'',q:1,v:0});drawNova()};
+ root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(cur.itens.length>1){cur.itens.splice(+b.dataset.del,1);drawNova()}});
+ $('#save').onclick=async()=>{await salvar();alert('Nota '+cur.num+' salva.')};
+ $('#pdf').onclick=async()=>{await salvar();imprimir(cur)};
+ $('#clr').onclick=()=>{cur=nova();drawNova()};
+}
+async function salvar(){
+ const n=cur;
+ const nm=(n.cliente.nome||'').trim();if(nm&&!db.clientes.some(c=>c.nome.toLowerCase()===nm.toLowerCase()))db.clientes.push({id:Date.now(),...n.cliente});
+ if(n.isNew){db.cfg.next++;delete n.isNew;db.notas.push(n)}
+ else{const x=db.notas.findIndex(a=>a.id===n.id);if(x>=0)db.notas[x]=n;else db.notas.push(n)}
+ await persist();drawLista();drawNova();
+}
+
+let filtro='todas';
+function drawLista(){
+ const l=db.notas.filter(n=>filtro==='todas'||n.status===filtro).slice().reverse();
+ $('#v-lista').innerHTML=`<div class="card"><h2>Notas salvas (${db.notas.length})</h2>
+ <div class="bar" style="margin:0 0 12px">
+  ${['todas','fazer','feito'].map(f=>`<button class="btn ${filtro===f?'':'sec'} sm" data-f="${f}">${{todas:'Todas',fazer:'A fazer',feito:'Feitas'}[f]}</button>`).join('')}
+ </div>
+ ${l.length?`<table><tr><th>N.º</th><th>Cliente / Evento</th><th>Término</th><th class="tot">Total</th><th>Status</th><th></th></tr>
+ ${l.map(n=>`<tr>
+  <td>${n.num}</td><td>${esc(n.cliente.nome)||'—'}${n.evento.on&&n.evento.nome?`<br><span style="color:var(--mut);font-size:13px">${esc(n.evento.nome)}</span>`:''}</td>
+  <td>${fdate(n.fim)}</td><td class="tot">${brl(calc(n).total)}</td>
+  <td><button class="tag ${n.status}" data-st="${n.id}" title="Clique para alternar">${n.status==='feito'?'Feito':'A fazer'}</button></td>
+  <td style="white-space:nowrap"><button class="btn sec sm" data-open="${n.id}">Abrir</button>
+   <button class="btn sec sm" data-pdf="${n.id}">PDF</button>
+   <button class="btn rd sm" data-rm="${n.id}">✕</button></td></tr>`).join('')}</table>`
+ :'<p style="color:var(--mut)">Nenhuma nota ainda. Crie a primeira em "Nova nota".</p>'}</div>`;
+ const R=$('#v-lista'),find=id=>db.notas.find(n=>n.id==id);
+ R.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;drawLista()});
+ R.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{const n=find(b.dataset.st);n.status=n.status==='feito'?'fazer':'feito';await persist();drawLista()});
+ R.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{cur=JSON.parse(JSON.stringify(find(b.dataset.open)));show('nova');drawNova()});
+ R.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>imprimir(find(b.dataset.pdf)));
+ R.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(confirm('Excluir esta nota?')){db.notas=db.notas.filter(n=>n.id!=b.dataset.rm);await persist();drawLista()}});
+}
+
+function drawCfg(){
+ const c=db.cfg,F=(k,l,t='text')=>`<label>${l}<input type="${t}" data-c="${k}" value="${esc(c[k])}"></label>`;
+ $('#v-cfg').innerHTML=`<div class="card"><h2>Seus dados (aparecem no PDF)</h2><div class="g">
+  ${F('nome','Nome / Empresa')}${F('doc','CPF/CNPJ')}${F('tel','Telefone')}${F('email','E-mail')}
+  ${F('pix','Chave PIX')}${F('banco','Dados bancários (banco, agência, conta)')}${F('next','Próximo número de nota','number')}
+ </div></div>
+ <div class="card"><h2>Backup</h2>
+  <p style="margin-top:0;color:var(--mut)">Suas notas ficam no banco da Vercel. Baixe uma cópia quando quiser.</p>
+  <button class="btn sec" id="bkp">Baixar backup (.json)</button>
+ </div>`;
+ document.querySelectorAll('[data-c]').forEach(e=>e.oninput=()=>{db.cfg[e.dataset.c]=e.type==='number'?+e.value:e.value;persistSoon()});
+ $('#bkp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));a.download='notas-backup.json';a.click()};
+}
+
+function drawCli(){
+ const R=$('#v-cli');
+ R.innerHTML=`<div class="card"><h2>Clientes (${db.clientes.length})</h2>
+ ${db.clientes.length?`<table><tr><th>Nome</th><th>CPF/CNPJ</th><th>Telefone</th><th>E-mail</th><th></th></tr>
+ ${db.clientes.map(c=>`<tr>${['nome','doc','tel','email'].map(k=>`<td><input data-cl="${c.id}" data-f="${k}" value="${esc(c[k])}"></td>`).join('')}<td><button class="btn rd sm" data-cdel="${c.id}">✕</button></td></tr>`).join('')}</table>`:'<p style="color:var(--mut)">Nenhum cliente ainda. Eles entram sozinhos quando você salva uma nota, ou adicione aqui.</p>'}
+ <button class="btn sec sm" id="cadd" style="margin-top:10px">+ Novo cliente</button></div>`;
+ R.querySelectorAll('[data-cl]').forEach(e=>e.oninput=()=>{db.clientes.find(c=>c.id==e.dataset.cl)[e.dataset.f]=e.value;persistSoon()});
+ R.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=async()=>{if(confirm('Excluir este cliente? As notas já salvas não mudam.')){db.clientes=db.clientes.filter(c=>c.id!=b.dataset.cdel);await persist();drawCli()}});
+ $('#cadd').onclick=async()=>{db.clientes.push({id:Date.now(),nome:'',doc:'',tel:'',email:''});await persist();drawCli()};
+}
+
+/* ---- PDF A4 ---- */
+function imprimir(n){
+ const c=db.cfg,t=calc(n);
+ $('#print').innerHTML=`<div class="pg">
+  <div class="top"><div><h1>${esc(c.nome)||'Seu nome'}</h1>
+   <div class="sm">${esc(c.doc)}${c.doc&&c.tel?' · ':''}${esc(c.tel)}<br>${esc(c.email)}</div></div>
+   <div style="text-align:right"><h1>Nota N.º ${n.num}</h1><div class="sm">Emitida em ${new Date().toLocaleDateString('pt-BR')}</div></div></div>
+  <div style="display:flex;justify-content:space-between;gap:10mm">
+   <div><b>Cliente</b><br>${esc(n.cliente.nome)}<br><span class="sm">${esc(n.cliente.doc)}<br>${esc(n.cliente.tel)} ${esc(n.cliente.email)}</span></div>
+   <div style="text-align:right">${n.evento.on&&n.evento.nome?`<b>Evento</b><br>${esc(n.evento.nome)}<br>`:''}<span class="sm">Início: ${fdate(n.ini)}<br>Término: ${fdate(n.fim)}</span></div></div>
+  <table><tr><th>Serviço</th><th class="r">Qtd</th><th class="r">Valor un.</th><th class="r">Subtotal</th></tr>
+  ${n.itens.map(i=>`<tr><td>${esc(i.d)}</td><td class="r">${i.q}</td><td class="r">${brl(i.v)}</td><td class="r">${brl(i.q*i.v)}</td></tr>`).join('')}</table>
+  <div class="r" style="text-align:right">${n.desc.on?`Subtotal: ${brl(t.sub)}<br>Desconto${n.desc.tipo==='%'?' ('+n.desc.val+'%)':''}: − ${brl(t.d)}<br>`:''}
+   <span style="font-size:16pt"><b>Total: ${brl(t.total)}</b></span></div>
+  ${n.obs?`<p class="sm" style="margin-top:8mm"><b>Observações:</b> ${esc(n.obs)}</p>`:''}
+  <div class="box"><b>Dados para pagamento</b><br>${c.pix?'PIX: '+esc(c.pix)+'<br>':''}${esc(c.banco)}</div>
+ </div>`;
+ const old=document.title;document.title=`Nota ${n.num} - ${n.cliente.nome||'cliente'}`;
+ window.print();setTimeout(()=>document.title=old,500);
+}
+init();
+</script>
+</body>
+</html>
