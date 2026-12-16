@@ -8,10 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <style>
 :root{
   --bg:#f1f5f9;
-  --bg-accent:#e2e8f0;
   --card:#ffffff;
   --ink:#0f172a;
   --ink-2:#334155;
@@ -31,7 +31,7 @@
   --rd-soft:#ffe4e6;
   --shadow-sm:0 1px 2px rgba(15,23,42,.05);
   --shadow:0 4px 16px -2px rgba(15,23,42,.07),0 2px 6px -2px rgba(15,23,42,.04);
-  --shadow-lg:0 14px 32px -6px rgba(15,23,42,.14);
+  --shadow-lg:0 18px 40px -8px rgba(15,23,42,.24);
   --radius:14px;
   --radius-sm:9px;
 }
@@ -82,10 +82,7 @@ nav button{
   display:flex;align-items:center;gap:6px;
 }
 nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
-nav button.on{
-  color:#0f172a;background:#fff;
-  box-shadow:0 2px 8px rgba(15,23,42,.22);
-}
+nav button.on{color:#0f172a;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.22)}
 
 .hdr-right{display:flex;align-items:center;gap:10px}
 .bkp-quick{
@@ -110,8 +107,28 @@ nav button.on{
 .dot.err{background:#fb7185}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
+/* Sync Alert Banner */
+#syncBanner{
+  max-width:1120px;margin:16px auto 0;padding:0 16px;
+}
+.alert-banner{
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  color:#fff;border-radius:13px;padding:13px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  box-shadow:var(--shadow);border-left:4px solid #2dd4bf;
+  animation:fadeUp .2s ease;
+}
+.alert-banner-left{display:flex;align-items:center;gap:12px;min-width:220px;flex:1}
+.alert-banner-ico{
+  width:38px;height:38px;border-radius:10px;background:rgba(45,212,191,.18);
+  color:#5eead4;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+}
+.alert-banner h4{margin:0;font-size:14px;font-weight:700}
+.alert-banner p{margin:2px 0 0;font-size:12.5px;color:#cbd5e1}
+.alert-banner-acts{display:flex;gap:8px;align-items:center}
+
 /* Layout */
-main{max-width:1040px;margin:24px auto 48px;padding:0 16px}
+main{max-width:1120px;margin:22px auto 48px;padding:0 16px}
 .card{
   background:var(--card);
   border:1px solid rgba(226,232,240,.9);
@@ -204,32 +221,87 @@ tr:last-child td{border-bottom:0}
 .list-tbl tbody tr:hover{background:#f8fafc}
 
 /* Drag & Drop rows */
-.srv-row{transition:background .15s,transform .15s,opacity .15s}
+.srv-row{transition:background .15s,opacity .15s}
 .srv-row.dragging{opacity:.42;background:var(--ac-soft)}
 .srv-row.drag-over td{border-top:2.5px solid var(--indigo) !important;background:#eef2ff}
 .drag-col{width:42px;text-align:center}
 .drag-handle{
   display:inline-flex;align-items:center;justify-content:center;
-  width:30px;height:34px;border-radius:7px;cursor:grab;
+  width:30px;height:32px;border-radius:7px;cursor:grab;
   color:var(--mut);background:#f8fafc;border:1px solid var(--line);
   transition:all .15s;touch-action:none;user-select:none;
 }
 .drag-handle:hover{color:var(--indigo);border-color:#c7d2fe;background:#eef2ff}
 .drag-handle:active{cursor:grabbing;transform:scale(.95)}
-.move-btns{display:flex;flex-direction:column;gap:2px;margin-top:3px}
+.move-btns{display:flex;justify-content:center;gap:2px;margin-top:3px}
 .move-btn{
   border:0;background:transparent;color:var(--mut);cursor:pointer;
-  font-size:10px;line-height:1;padding:2px;border-radius:4px;
+  font-size:10px;line-height:1;padding:2px 3px;border-radius:4px;
 }
 .move-btn:hover{background:#e2e8f0;color:var(--ink)}
-.srv-cell{display:flex;flex-direction:column;gap:5px}
-.srv-select{
-  background-color:#f8fafc;
-  font-size:13px;padding:6px 10px;margin-top:0;
-  border-color:#cbd5e1;color:var(--ink-2);font-weight:500;
+
+/* Multi-select chips cell */
+.ms-trigger{
+  min-height:40px;padding:5px 8px;
+  border:1.5px solid var(--line);border-radius:var(--radius-sm);
+  background:#fff;cursor:pointer;
+  display:flex;flex-wrap:wrap;align-items:center;gap:5px;
+  transition:border-color .15s,box-shadow .15s;
 }
-.srv-select.picked{background-color:#f0fdfa;border-color:#99f6e4;color:var(--ac-dark)}
-.srv-cell input{margin-top:0}
+.ms-trigger:hover{border-color:var(--line-strong)}
+.ms-trigger.open{border-color:var(--ac);box-shadow:0 0 0 3px rgba(13,148,136,.15)}
+.ms-placeholder{color:#94a3b8;font-size:13px;padding:2px 4px}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:6px;font-size:12px;font-weight:600;
+  line-height:1.3;white-space:nowrap;
+}
+.chip.tipo{background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe}
+.chip.fmt{background:#ccfbf1;color:#115e59;border:1px solid #99f6e4}
+.chip button{
+  border:0;background:none;color:inherit;opacity:.65;cursor:pointer;
+  padding:0;font-size:13px;line-height:1;font-weight:700;
+}
+.chip button:hover{opacity:1}
+
+/* Floating Multi-select Popover */
+#msPop{
+  display:none;position:fixed;z-index:60;
+  background:#fff;border:1.5px solid var(--line-strong);border-radius:12px;
+  box-shadow:var(--shadow-lg);padding:8px;min-width:230px;max-width:300px;
+  max-height:280px;overflow-y:auto;
+}
+#msPop.open{display:block;animation:fadeUp .14s ease}
+.ms-pop-head{
+  font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+  color:var(--mut);padding:4px 8px 6px;border-bottom:1px solid var(--line);margin-bottom:6px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.ms-opt{
+  display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;
+  cursor:pointer;font-size:13.5px;font-weight:500;color:var(--ink);
+  transition:background .12s;user-select:none;
+}
+.ms-opt:hover{background:#f1f5f9}
+.ms-opt.sel{background:#f0fdfa;color:var(--ac-dark);font-weight:600}
+.ms-opt.sel.tipo-opt{background:#eef2ff;color:var(--indigo)}
+.ms-check{
+  width:16px;height:16px;border-radius:5px;border:1.5px solid var(--line-strong);
+  display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;
+  background:#fff;
+}
+.ms-opt.sel .ms-check{background:var(--ac);border-color:var(--ac);color:#fff}
+.ms-opt.sel.tipo-opt .ms-check{background:var(--indigo);border-color:var(--indigo);color:#fff}
+
+/* Tag manager in Painel */
+.tag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.tag-box{
+  border:1.5px solid var(--line);border-radius:12px;padding:16px;background:#f8fafc;
+}
+.tag-box h3{margin:0 0 6px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.tag-list{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.tag-add{display:flex;gap:8px;margin-top:8px}
+.tag-add input{margin-top:0;flex:1}
 
 /* Buttons */
 .btn{
@@ -247,7 +319,7 @@ tr:last-child td{border-bottom:0}
   background:#fff;color:var(--ink-2);border:1.5px solid var(--line-strong);
   box-shadow:var(--shadow-sm);
 }
-.btn.sec:hover{background:#f8fafc;border-color:#94a3b8;color:var(--ink);box-shadow:var(--shadow-sm)}
+.btn.sec:hover{background:#f8fafc;border-color:#94a3b8;color:var(--ink)}
 .btn.rd{background:#fff;color:var(--rd);border:1.5px solid #fecdd3;box-shadow:none}
 .btn.rd:hover{background:var(--rd-soft);border-color:var(--rd)}
 .btn.sm{padding:6px 11px;font-size:12.5px;border-radius:7px}
@@ -264,7 +336,6 @@ tr:last-child td{border-bottom:0}
 }
 .tot{text-align:right;font-size:14px;color:var(--ink-2)}
 .tot-main{font-size:24px;font-weight:800;color:var(--ac-dark);letter-spacing:-.02em;margin-top:2px}
-
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
 
 /* Status Tags */
@@ -315,16 +386,39 @@ tr:last-child td{border-bottom:0}
 }
 .cloud-link:hover{border-color:var(--indigo);color:var(--indigo);background:#eef2ff}
 
+/* Professional Modal */
+#appModal{
+  display:none;position:fixed;inset:0;z-index:70;
+  background:rgba(15,23,42,.58);backdrop-filter:blur(5px);
+  align-items:center;justify-content:center;padding:16px;
+}
+#appModal.open{display:flex;animation:fadeUp .16s ease}
+.modal-card{
+  background:#fff;border-radius:16px;max-width:440px;width:100%;
+  padding:24px;box-shadow:var(--shadow-lg);border:1px solid var(--line);
+}
+.modal-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.modal-ico{
+  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:21px;
+  background:var(--ac-soft);color:var(--ac-dark);
+}
+.modal-ico.wa{background:var(--wa-soft);color:var(--wa)}
+.modal-ico.rd{background:var(--rd-soft);color:var(--rd)}
+.modal-card h3{margin:0 0 4px;font-size:16.5px;font-weight:700;color:var(--ink)}
+.modal-card p{margin:0;font-size:13.5px;color:var(--mut);line-height:1.5}
+.modal-acts{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+
 /* Toast notifications */
 #toasts{
-  position:fixed;bottom:20px;right:20px;z-index:50;
+  position:fixed;bottom:20px;right:20px;z-index:80;
   display:flex;flex-direction:column;gap:8px;pointer-events:none;
 }
 .toast{
-  background:#0f172a;color:#fff;padding:11px 16px;border-radius:10px;
+  background:#0f172a;color:#fff;padding:12px 16px;border-radius:11px;
   font-size:13.5px;font-weight:600;box-shadow:var(--shadow-lg);
-  display:flex;align-items:center;gap:8px;pointer-events:auto;
-  animation:toastIn .22s ease;border-left:4px solid var(--ac);
+  display:flex;align-items:center;gap:10px;pointer-events:auto;
+  animation:toastIn .22s ease;border-left:4px solid var(--ac);max-width:380px;
 }
 .toast.err{border-left-color:var(--rd)}
 .toast.wa{border-left-color:var(--wa)}
@@ -343,21 +437,36 @@ tr:last-child td{border-bottom:0}
 #print{display:none}
 .hint{font-size:12.5px;color:var(--mut);margin:4px 0 0}
 
-/* Folha A4 */
-.pg{width:210mm;min-height:297mm;padding:15mm 16mm;background:#fff;color:#111;font:10.5pt/1.45 "Plus Jakarta Sans","Segoe UI",Arial,sans-serif}
-.pg .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10mm;border-bottom:2.5px solid #0d9488;padding-bottom:7mm;margin-bottom:7mm}
+/* Folha A4 (PDF e Impressão) */
+.pg{width:210mm;min-height:297mm;padding:14mm 15mm;background:#fff;color:#0f172a;font:10pt/1.45 "Plus Jakarta Sans","Segoe UI",Arial,sans-serif}
+.pg .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10mm;border-bottom:2.5px solid #0d9488;padding-bottom:6mm;margin-bottom:6mm}
 .pg .brand-print{display:flex;align-items:center;gap:5mm}
-.pg .brand-print img{max-height:18mm;max-width:45mm;object-fit:contain}
-.pg h1{font-size:19pt;margin:0;color:#0f172a;letter-spacing:-.02em}
-.pg .sm{font-size:9pt;color:#475569}
-.pg .info-grid{display:flex;justify-content:space-between;gap:10mm;background:#f8fafc;border:1px solid #e2e8f0;border-radius:3mm;padding:4.5mm 5mm;margin-bottom:6mm}
-.pg table{margin:4mm 0 6mm;border-collapse:collapse;width:100%}
-.pg th{border-bottom:1.5px solid #0f172a;color:#0f172a;padding:6px 5px;font-size:9pt;text-transform:uppercase}
-.pg td{border-bottom:1px solid #e2e8f0;padding:7px 5px;font-size:10pt}
+.pg .brand-print img{max-height:18mm;max-width:46mm;object-fit:contain}
+.pg h1{font-size:18pt;margin:0;color:#0f172a;letter-spacing:-.02em}
+.pg .sm{font-size:9pt;color:#64748b}
+.pg .info-grid{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:10mm;
+  background:#fff;border:1px solid #e2e8f0;border-radius:3.5mm;
+  padding:5mm 6mm;margin-bottom:6mm;
+}
+.pg .cli-title{font-size:10pt;font-weight:700;color:#0f172a;margin-bottom:2px}
+.pg .cli-name{font-size:10.5pt;color:#0f172a;margin-bottom:3px}
+.pg .cli-meta{font-size:9.5pt;color:#64748b;line-height:1.55}
+.pg table{margin:3mm 0 6mm;border-collapse:collapse;width:100%}
+.pg th{border-bottom:1.5px solid #0f172a;color:#0f172a;padding:6px 5px;font-size:8.5pt;text-transform:uppercase;text-align:left}
+.pg td{border-bottom:1px solid #e2e8f0;padding:7px 5px;font-size:9.5pt;vertical-align:top}
 .pg .r{text-align:right}
+.pg .p-chips{display:flex;flex-wrap:wrap;gap:3px}
+.pg .p-chip{
+  display:inline-block;padding:1.5px 6px;border-radius:4px;font-size:8pt;font-weight:600;
+  background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;
+}
+.pg .p-chip.t{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}
+.pg .p-chip.f{background:#f0fdfa;color:#115e59;border-color:#99f6e4}
 .pg .tot-print{margin-top:4mm;text-align:right;font-size:10.5pt}
 .pg .tot-print .big{font-size:16pt;color:#0f766e;font-weight:800}
-.pg .box{border:1.5px solid #cbd5e1;border-left:4px solid #0d9488;border-radius:2mm;padding:4.5mm 5mm;margin-top:8mm;background:#f8fafc}
+.pg .box{border:1.5px solid #cbd5e1;border-left:4px solid #0d9488;border-radius:2.5mm;padding:4.5mm 5mm;margin-top:7mm;background:#f8fafc}
+
 @page{size:A4 portrait;margin:0}
 @media print{
   body{background:#fff}
@@ -365,7 +474,7 @@ tr:last-child td{border-bottom:0}
   #print{display:block}
   .pg{margin:0}
 }
-@media (max-width:680px){
+@media (max-width:720px){
   header{padding:10px 14px}
   nav{width:100%;overflow-x:auto}
   nav button{flex:1;justify-content:center;padding:7px 10px;font-size:12.5px;white-space:nowrap}
@@ -389,10 +498,12 @@ tr:last-child td{border-bottom:0}
     <button data-v="cfg">⚙ Painel</button>
   </nav>
   <div class="hdr-right">
-    <button class="bkp-quick" id="quickBkp" title="Sincronizar backup no OneDrive / Google Drive">☁ Backup</button>
+    <button class="bkp-quick" id="quickBkp" title="Sincronizar backup no OneDrive / Google Drive">☁ Sincronizar</button>
     <span id="sync"><span class="dot"></span>Conectando…</span>
   </div>
 </header>
+
+<div id="syncBanner" class="hide"></div>
 
 <div id="login">
   <div class="card">
@@ -411,6 +522,8 @@ tr:last-child td{border-bottom:0}
   <section id="v-cfg" class="hide"></section>
 </main>
 
+<div id="msPop"></div>
+<div id="appModal"></div>
 <div id="toasts"></div>
 <div id="print"></div>
 
@@ -421,26 +534,54 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const fdate=d=>d?d.split('-').reverse().join('/'):'—';
 const fdt=iso=>iso?new Date(iso).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Nunca';
 
+const DEFAULT_TIPOS=['estático','vídeo','motion','arte impressa','identidade visual','carrossel'];
+const DEFAULT_FORMATOS=['9:16 - vertical','3:4 - retângulo','1:1 - quadrado','16:9 - horizontal','4:5 - feed','Arte Impressa'];
+
 let db={
   cfg:{nome:'',doc:'',tel:'',email:'',pix:'',banco:'',next:1,logo:'',lastBackup:''},
   notas:[],
   clientes:[],
-  servicos:[]
+  tipos:[...DEFAULT_TIPOS],
+  formatos:[...DEFAULT_FORMATOS],
+  updatedAt:''
 };
 let cur=null,loaded=false;
 let bkpDirHandle=null;
-let autoBackup=localStorage.getItem('notas_auto_bkp')==='1';
+let autoBackup=localStorage.getItem('notas_auto_bkp')!=='0'; // ligado por padrão
 
 /* ---- Toast ---- */
 function toast(msg,type='ok'){
+  const ico=type==='err'?'⚠️':type==='wa'?'🔔':'✓';
   const el=document.createElement('div');
   el.className='toast '+(type==='err'?'err':type==='wa'?'wa':'');
-  el.textContent=msg;
+  el.innerHTML=`<span>${ico}</span><span>${esc(msg)}</span>`;
   $('#toasts').appendChild(el);
-  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateY(8px)';el.style.transition='all .2s';setTimeout(()=>el.remove(),220)},3200);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateY(8px)';el.style.transition='all .2s';setTimeout(()=>el.remove(),220)},3600);
 }
 
-/* ---- Sync status ---- */
+/* ---- Modal Profissional (substitui alert/confirm) ---- */
+function showModal({icon='🔔',tone='',title='',message='',confirmText='Confirmar',cancelText='Cancelar',showCancel=true}){
+  return new Promise(resolve=>{
+    const m=$('#appModal');
+    m.innerHTML=`<div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-ico ${tone}">${icon}</div>
+        <div><h3>${esc(title)}</h3><p>${message}</p></div>
+      </div>
+      <div class="modal-acts">
+        ${showCancel?`<button class="btn sec sm" id="mCancel">${esc(cancelText)}</button>`:''}
+        <button class="btn ${tone==='rd'?'rd':''} sm" id="mOk">${esc(confirmText)}</button>
+      </div>
+    </div>`;
+    m.classList.add('open');
+    const close=v=>{m.classList.remove('open');m.innerHTML='';resolve(v)};
+    $('#mOk').onclick=()=>close(true);
+    if($('#mCancel'))$('#mCancel').onclick=()=>close(false);
+    m.onclick=e=>{if(e.target===m)close(false)};
+  });
+}
+
+/* ---- Sync status & Banner ---- */
 function sync(t,state='ok'){
   $('#sync').innerHTML=`<span class="dot ${state}"></span>${esc(t)}`;
 }
@@ -450,6 +591,34 @@ function updateHeaderBrand(){
   $('#hdrBrand').innerHTML=c.logo
     ?`<img class="brand-logo" src="${c.logo}" alt="Logo"><div><h1>Notas de Serviço</h1><span class="sub">${esc(sub)}</span></div>`
     :`<div class="brand-icon">NS</div><div><h1>Notas de Serviço</h1><span class="sub">${esc(sub)}</span></div>`;
+}
+
+function showSyncBanner(folderName){
+  const b=$('#syncBanner');
+  b.classList.remove('hide');
+  b.innerHTML=`<div class="alert-banner">
+    <div class="alert-banner-left">
+      <div class="alert-banner-ico">☁️</div>
+      <div>
+        <h4>Sincronização com a pasta "${esc(folderName)}" pendente</h4>
+        <p>Os dados da nuvem já foram carregados. Clique para liberar a gravação automática na sua pasta local (backup e PDFs).</p>
+      </div>
+    </div>
+    <div class="alert-banner-acts">
+      <button class="btn sm" id="bannerSyncBtn">✓ Liberar e sincronizar</button>
+      <button class="btn sec xs" id="bannerHideBtn" style="background:rgba(255,255,255,.1);color:#e2e8f0;border-color:rgba(255,255,255,.2)">Agora não</button>
+    </div>
+  </div>`;
+  $('#bannerSyncBtn').onclick=async()=>{
+    const ok=await syncBackupToFolder(false,true);
+    if(ok)hideSyncBanner();
+  };
+  $('#bannerHideBtn').onclick=()=>hideSyncBanner();
+}
+function hideSyncBanner(){
+  const b=$('#syncBanner');
+  b.classList.add('hide');
+  b.innerHTML='';
 }
 
 /* ---- IndexedDB para lembrar pasta do OneDrive / Google Drive ---- */
@@ -498,17 +667,38 @@ async function loadSavedFolder(){
   }catch(e){}
 }
 
+async function ensureFolderPermission(interactive=false){
+  if(!bkpDirHandle)return false;
+  try{
+    let perm=await bkpDirHandle.queryPermission({mode:'readwrite'});
+    if(perm==='granted')return true;
+    if(!interactive)return false;
+    perm=await bkpDirHandle.requestPermission({mode:'readwrite'});
+    return perm==='granted';
+  }catch(e){return false}
+}
+
 async function pickBackupFolder(){
   if(!('showDirectoryPicker' in window)){
     toast('Seu navegador não suporta pasta direta. Use "Baixar backup (.json)".','wa');
     return false;
   }
+  const okIntro=await showModal({
+    icon:'📁',
+    title:'Conectar pasta do OneDrive / Google Drive',
+    message:'Na próxima janela, escolha a pasta do seu <b>OneDrive</b> ou <b>Google Drive</b>. O navegador vai pedir sua confirmação de segurança para permitir salvar o backup e os PDFs lá dentro automaticamente.',
+    confirmText:'Escolher pasta',
+    cancelText:'Cancelar'
+  });
+  if(!okIntro)return false;
   try{
     const handle=await window.showDirectoryPicker({id:'notas-backup',mode:'readwrite'});
     bkpDirHandle=handle;
     await idbSet('bkpDir',handle);
-    toast('Pasta conectada: '+handle.name);
-    await syncBackupToFolder(false);
+    autoBackup=true;
+    localStorage.setItem('notas_auto_bkp','1');
+    hideSyncBanner();
+    await syncBackupToFolder(false,true);
     drawCfg();
     return true;
   }catch(e){
@@ -517,16 +707,12 @@ async function pickBackupFolder(){
   }
 }
 
-async function syncBackupToFolder(silent=false){
+async function syncBackupToFolder(silent=false,skipPreModal=false){
   if(!bkpDirHandle){
     if(!silent){
-      if('showDirectoryPicker' in window){
-        const ok=await pickBackupFolder();
-        return ok;
-      }else{
-        downloadBackup();
-        return true;
-      }
+      if('showDirectoryPicker' in window)return await pickBackupFolder();
+      downloadBackup();
+      return true;
     }
     return false;
   }
@@ -534,27 +720,49 @@ async function syncBackupToFolder(silent=false){
     let perm=await bkpDirHandle.queryPermission({mode:'readwrite'});
     if(perm!=='granted'){
       if(silent)return false;
+      if(!skipPreModal){
+        const go=await showModal({
+          icon:'🔐',
+          title:'Autorizar pasta sincronizada',
+          message:`Clique em <b>Continuar</b> e depois em <b>Permitir</b> no aviso do navegador para liberar a gravação automática na pasta <b>${esc(bkpDirHandle.name)}</b>.`,
+          confirmText:'Continuar',
+          cancelText:'Cancelar'
+        });
+        if(!go)return false;
+      }
       perm=await bkpDirHandle.requestPermission({mode:'readwrite'});
     }
     if(perm!=='granted'){
-      if(!silent)toast('Permissão negada para gravar na pasta.','wa');
+      if(!silent)toast('Permissão não concedida para a pasta local.','wa');
       return false;
     }
-    const now=new Date().toISOString();
-    db.cfg.lastBackup=now;
+    hideSyncBanner();
+    db.cfg.lastBackup=new Date().toISOString();
     const payload=JSON.stringify(db,null,2);
     const fileHandle=await bkpDirHandle.getFileHandle('notas-backup.json',{create:true});
     const w=await fileHandle.createWritable();
     await w.write(payload);
     await w.close();
-    persistSoon();
-    if(!silent)toast('Backup sincronizado em "'+bkpDirHandle.name+'" ✓');
+    if(!silent)toast('Sincronizado na pasta "'+bkpDirHandle.name+'" ✓');
     if(!$('#v-cfg').classList.contains('hide'))drawCfg();
     return true;
   }catch(e){
     if(!silent)toast('Erro ao gravar na pasta. Tente reconectar.','err');
     return false;
   }
+}
+
+async function checkAutoSyncOnOpen(){
+  if(!bkpDirHandle)return;
+  try{
+    const perm=await bkpDirHandle.queryPermission({mode:'readwrite'});
+    if(perm==='granted'){
+      await syncBackupToFolder(true,true);
+      toast('Pasta "'+bkpDirHandle.name+'" sincronizada com a nuvem ✓');
+    }else{
+      showSyncBanner(bkpDirHandle.name);
+    }
+  }catch(e){}
 }
 
 function downloadBackup(){
@@ -576,7 +784,13 @@ async function restoreBackupFile(file){
     const txt=await file.text();
     const parsed=JSON.parse(txt);
     if(!parsed||!Array.isArray(parsed.notas))throw new Error('Formato inválido');
-    if(!confirm(`Restaurar backup com ${parsed.notas.length} nota(s)? Isso substituirá os dados atuais.`))return;
+    const ok=await showModal({
+      icon:'♻️',tone:'wa',
+      title:'Restaurar backup?',
+      message:`Este arquivo contém <b>${parsed.notas.length} nota(s)</b>. Restaurar vai substituir os dados atuais na nuvem e na pasta sincronizada.`,
+      confirmText:'Sim, restaurar',cancelText:'Cancelar'
+    });
+    if(!ok)return;
     db=normalizeDb(parsed);
     await persist();
     cur=nova();
@@ -588,24 +802,41 @@ async function restoreBackupFile(file){
   }
 }
 
+function normalizeItem(i){
+  return{
+    d:i.d||'',
+    tipos:Array.isArray(i.tipos)?i.tipos:[],
+    formatos:Array.isArray(i.formatos)?i.formatos:[],
+    q:i.q??1,
+    v:i.v??0
+  };
+}
 function normalizeDb(d){
   const out=d&&typeof d==='object'?d:{};
   out.cfg=Object.assign({nome:'',doc:'',tel:'',email:'',pix:'',banco:'',next:1,logo:'',lastBackup:''},out.cfg||{});
-  out.notas=Array.isArray(out.notas)?out.notas:[];
+  out.notas=Array.isArray(out.notas)?out.notas.map(n=>({...n,itens:Array.isArray(n.itens)?n.itens.map(normalizeItem):[normalizeItem({})]})):[];
   out.clientes=Array.isArray(out.clientes)?out.clientes:[];
-  out.servicos=Array.isArray(out.servicos)?out.servicos:[];
+  out.tipos=Array.isArray(out.tipos)?out.tipos:[...DEFAULT_TIPOS];
+  out.formatos=Array.isArray(out.formatos)?out.formatos:[...DEFAULT_FORMATOS];
+  out.updatedAt=out.updatedAt||'';
   return out;
 }
 
-/* ---- armazenamento: banco na nuvem (Vercel) ---- */
+/* ---- armazenamento: banco na nuvem (Vercel) + pasta local ---- */
 function login(){$('#login').style.display='flex';$('#pw').focus()}
 async function persist(){
   if(!loaded){sync('Não conectado','err');return}
+  db.updatedAt=new Date().toISOString();
   sync('Salvando…','busy');
   try{
     const r=await fetch('/api/db',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(db)});
     if(r.status===401){login();return}
-    sync(r.ok?'Salvo na nuvem':'Erro ao salvar',r.ok?'ok':'err');
+    if(!r.ok){sync('Erro ao salvar','err');return}
+    let folderSynced=false;
+    if(autoBackup&&bkpDirHandle){
+      folderSynced=await syncBackupToFolder(true,true);
+    }
+    sync(folderSynced?'Nuvem + Pasta ✓':'Salvo na nuvem','ok');
   }catch(e){sync('Sem conexão','err')}
 }
 let tm;const persistSoon=()=>{clearTimeout(tm);tm=setTimeout(persist,600)};
@@ -617,8 +848,7 @@ async function init(){
     if(r.status===401){login();return}
     if(!r.ok)throw 0;
     const d=await r.json();
-    if(d&&d.notas)db=normalizeDb(d);
-    else db=normalizeDb(db);
+    db=normalizeDb(d&&d.notas?d:db);
     loaded=true;
     sync('Conectado','ok');
   }catch(e){
@@ -626,6 +856,7 @@ async function init(){
   }
   updateHeaderBrand();
   draw();
+  if(loaded)checkAutoSyncOnOpen();
 }
 
 $('#loginBtn').onclick=async()=>{
@@ -647,7 +878,7 @@ function nova(){
     id:Date.now(),num:num(db.cfg.next),isNew:true,status:'fazer',
     cliente:{nome:'',doc:'',tel:'',email:''},
     evento:{on:false,nome:''},ini:'',fim:'',
-    itens:[{d:'',q:1,v:0,srvId:''}],
+    itens:[{d:'',tipos:[],formatos:[],q:1,v:0}],
     desc:{on:false,tipo:'%',val:0},obs:''
   };
 }
@@ -659,6 +890,7 @@ function calc(n){
 
 /* ---- telas ---- */
 function show(v){
+  closeMsPop();
   document.querySelectorAll('main>section').forEach(s=>s.classList.add('hide'));
   $('#v-'+v).classList.remove('hide');
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
@@ -666,6 +898,106 @@ function show(v){
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{show(b.dataset.v);draw()});
 
 function draw(){drawNova();drawLista();drawCli();drawCfg()}
+
+/* ---- Floating Multi-Select Popover ---- */
+let msState=null;
+function closeMsPop(){
+  const pop=$('#msPop');
+  pop.classList.remove('open');
+  pop.innerHTML='';
+  document.querySelectorAll('.ms-trigger.open').forEach(el=>el.classList.remove('open'));
+  msState=null;
+}
+function openMsPop(triggerEl,idx,field){
+  if(msState&&msState.idx===idx&&msState.field===field){closeMsPop();return}
+  closeMsPop();
+  msState={idx,field,triggerEl};
+  triggerEl.classList.add('open');
+  renderMsPop();
+  positionMsPop(triggerEl);
+}
+function positionMsPop(triggerEl){
+  const pop=$('#msPop');
+  const r=triggerEl.getBoundingClientRect();
+  pop.classList.add('open');
+  const popH=pop.offsetHeight||220;
+  const popW=Math.max(235,r.width);
+  let top=r.bottom+6;
+  if(top+popH>window.innerHeight-12)top=Math.max(12,r.top-popH-6);
+  let left=r.left;
+  if(left+popW>window.innerWidth-12)left=Math.max(12,window.innerWidth-popW-12);
+  pop.style.top=top+'px';
+  pop.style.left=left+'px';
+  pop.style.width=popW+'px';
+}
+function renderMsPop(){
+  if(!msState)return;
+  const {idx,field}=msState;
+  const isTipo=field==='tipos';
+  const list=isTipo?db.tipos:db.formatos;
+  const chosen=cur.itens[idx][field]||[];
+  const pop=$('#msPop');
+  pop.innerHTML=`
+    <div class="ms-pop-head">
+      <span>${isTipo?'Escolher tipos':'Escolher formatos'}</span>
+      <button class="btn xs sec" id="msEditBtn" style="padding:2px 7px;font-size:11px">Editar</button>
+    </div>
+    ${list.length?list.map(opt=>{
+      const sel=chosen.includes(opt);
+      return `<div class="ms-opt ${sel?'sel':''} ${isTipo?'tipo-opt':''}" data-opt="${esc(opt)}">
+        <span class="ms-check">${sel?'✓':''}</span>
+        <span>${esc(opt)}</span>
+      </div>`;
+    }).join(''):'<p class="hint" style="padding:6px 8px">Nenhuma opção no Painel.</p>'}
+  `;
+  pop.querySelectorAll('[data-opt]').forEach(el=>{
+    el.onclick=e=>{
+      e.stopPropagation();
+      const val=el.dataset.opt;
+      const arr=cur.itens[idx][field];
+      const pos=arr.indexOf(val);
+      if(pos>=0)arr.splice(pos,1);else arr.push(val);
+      updateChipsCell(idx,field);
+      renderMsPop();
+    };
+  });
+  $('#msEditBtn').onclick=e=>{
+    e.stopPropagation();
+    closeMsPop();
+    show('cfg');drawCfg();
+    setTimeout(()=>$('#tags-sec')?.scrollIntoView({behavior:'smooth'}),80);
+  };
+}
+function updateChipsCell(idx,field){
+  const el=$(`#ms-${field}-${idx}`);
+  if(!el)return;
+  const arr=cur.itens[idx][field]||[];
+  const cls=field==='tipos'?'tipo':'fmt';
+  const ph=field==='tipos'?'+ Escolher tipo…':'+ Escolher formato…';
+  el.innerHTML=arr.length
+    ?arr.map(v=>`<span class="chip ${cls}">${esc(v)}<button type="button" data-rmchip="${idx}|${field}|${esc(v)}" title="Remover">×</button></span>`).join('')
+    :`<span class="ms-placeholder">${ph}</span>`;
+  bindChipRemovers(el);
+}
+function bindChipRemovers(container){
+  container.querySelectorAll('[data-rmchip]').forEach(btn=>{
+    btn.onclick=e=>{
+      e.stopPropagation();
+      const [i,f,val]=btn.dataset.rmchip.split('|');
+      const arr=cur.itens[+i][f];
+      const p=arr.indexOf(val);
+      if(p>=0)arr.splice(p,1);
+      updateChipsCell(+i,f);
+      if(msState&&msState.idx===+i&&msState.field===f)renderMsPop();
+    };
+  });
+}
+document.addEventListener('click',e=>{
+  if(!msState)return;
+  if($('#msPop').contains(e.target)||msState.triggerEl.contains(e.target))return;
+  closeMsPop();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMsPop()});
 
 /* ---- Nova Nota ---- */
 function updateTotalsInPlace(){
@@ -685,9 +1017,9 @@ function updateTotalsInPlace(){
 }
 
 function drawNova(){
+  closeMsPop();
   if(!cur)cur=nova();
   const n=cur,t=calc(n);
-  const srvOpts=db.servicos;
   $('#v-nova').innerHTML=`
   <div class="card">
     <div class="card-head">
@@ -716,54 +1048,58 @@ function drawNova(){
 
   <div class="card">
     <div class="card-head">
-      <h2>🛠️ Serviços <span class="badge mut">${n.itens.length} ${n.itens.length===1?'item':'itens'}</span></h2>
-      <button class="btn sec sm" id="editSrvBtn">⚙ Editar opções do menu</button>
+      <h2>🛠️ Itens da Nota <span class="badge mut">${n.itens.length} ${n.itens.length===1?'item':'itens'}</span></h2>
+      <button class="btn sec sm" id="editTagsBtn">⚙ Editar Tipos e Formatos</button>
     </div>
-    <p class="hint" style="margin:-8px 0 12px">Arraste o ícone <b>⠿</b> à esquerda para reordenar os serviços, ou escolha uma opção pronta no menu suspenso.</p>
+    <p class="hint" style="margin:-8px 0 12px">Arraste <b>⠿</b> para reordenar. Clique em <b>Tipo</b> ou <b>Formatos</b> para marcar várias opções.</p>
     <div class="tbl-wrap">
       <table id="srvTable">
         <thead>
           <tr>
             <th class="drag-col" title="Arrastar para reordenar">Ord.</th>
-            <th>Serviço / Descrição</th>
-            <th style="width:82px">Qtd</th>
-            <th style="width:130px">Valor un.</th>
-            <th style="width:118px;text-align:right">Subtotal</th>
-            <th style="width:42px"></th>
+            <th style="min-width:170px">Descrição</th>
+            <th style="min-width:165px">Tipo</th>
+            <th style="min-width:185px">Formatos</th>
+            <th style="width:72px">Qtd</th>
+            <th style="width:115px">Valor un.</th>
+            <th style="width:105px;text-align:right">Subtotal</th>
+            <th style="width:38px"></th>
           </tr>
         </thead>
         <tbody id="srvBody">
-        ${n.itens.map((i,x)=>{
-          const matched=srvOpts.find(s=>String(s.id)===String(i.srvId)|| (s.nome && s.nome===i.d));
-          const selVal=matched?String(matched.id):'';
-          return `<tr class="srv-row" data-idx="${x}">
-            <td class="drag-col">
-              <div class="drag-handle" data-handle="${x}" title="Arrastar para mudar ordem">⠿</div>
-              <div class="move-btns">
-                ${x>0?`<button class="move-btn" data-up="${x}" title="Mover para cima">▲</button>`:''}
-                ${x<n.itens.length-1?`<button class="move-btn" data-dn="${x}" title="Mover para baixo">▼</button>`:''}
-              </div>
-            </td>
-            <td>
-              <div class="srv-cell">
-                <select class="srv-select ${selVal?'picked':''}" data-srv="${x}">
-                  <option value="">${srvOpts.length?'— Escolher serviço do catálogo —':'— Cadastre opções no Painel —'}</option>
-                  ${srvOpts.map(s=>`<option value="${s.id}" ${selVal===String(s.id)?'selected':''}>${esc(s.nome)}${+s.valor>0?' — '+brl(s.valor):''}</option>`).join('')}
-                </select>
-                <input data-i="${x}" data-f="d" placeholder="Descrição do serviço" value="${esc(i.d)}">
-              </div>
-            </td>
-            <td><input type="number" min="0" step="any" data-i="${x}" data-f="q" value="${i.q}"></td>
-            <td><input type="number" min="0" step="0.01" data-i="${x}" data-f="v" value="${i.v}"></td>
-            <td class="tot" id="sub-${x}" style="font-weight:700">${brl((+i.q||0)*(+i.v||0))}</td>
-            <td><button class="btn rd xs" data-del="${x}" title="Remover serviço">✕</button></td>
-          </tr>`;
-        }).join('')}
+        ${n.itens.map((i,x)=>`<tr class="srv-row" data-idx="${x}">
+          <td class="drag-col">
+            <div class="drag-handle" data-handle="${x}" title="Arrastar para mudar ordem">⠿</div>
+            <div class="move-btns">
+              ${x>0?`<button class="move-btn" data-up="${x}" title="Subir">▲</button>`:''}
+              ${x<n.itens.length-1?`<button class="move-btn" data-dn="${x}" title="Descer">▼</button>`:''}
+            </div>
+          </td>
+          <td><input style="margin-top:0" data-i="${x}" data-f="d" placeholder="Descrição do trabalho" value="${esc(i.d)}"></td>
+          <td>
+            <div class="ms-trigger" id="ms-tipos-${x}" data-ms="${x}|tipos">
+              ${(i.tipos&&i.tipos.length)
+                ?i.tipos.map(v=>`<span class="chip tipo">${esc(v)}<button type="button" data-rmchip="${x}|tipos|${esc(v)}" title="Remover">×</button></span>`).join('')
+                :'<span class="ms-placeholder">+ Escolher tipo…</span>'}
+            </div>
+          </td>
+          <td>
+            <div class="ms-trigger" id="ms-formatos-${x}" data-ms="${x}|formatos">
+              ${(i.formatos&&i.formatos.length)
+                ?i.formatos.map(v=>`<span class="chip fmt">${esc(v)}<button type="button" data-rmchip="${x}|formatos|${esc(v)}" title="Remover">×</button></span>`).join('')
+                :'<span class="ms-placeholder">+ Escolher formato…</span>'}
+            </div>
+          </td>
+          <td><input style="margin-top:0" type="number" min="0" step="any" data-i="${x}" data-f="q" value="${i.q}"></td>
+          <td><input style="margin-top:0" type="number" min="0" step="0.01" data-i="${x}" data-f="v" value="${i.v}"></td>
+          <td class="tot" id="sub-${x}" style="font-weight:700">${brl((+i.q||0)*(+i.v||0))}</td>
+          <td><button class="btn rd xs" data-del="${x}" title="Remover item">✕</button></td>
+        </tr>`).join('')}
         </tbody>
       </table>
     </div>
     <div style="margin-top:12px">
-      <button class="btn sec sm" id="add">+ Adicionar serviço</button>
+      <button class="btn sec sm" id="add">+ Adicionar item</button>
     </div>
 
     <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
@@ -782,7 +1118,7 @@ function drawNova(){
     <label style="margin-top:14px">Observações<textarea rows="2" data-k="obs" placeholder="Informações adicionais, prazos, condições...">${esc(n.obs)}</textarea></label>
     <div class="bar">
       <button class="btn" id="save">💾 Salvar nota</button>
-      <button class="btn ind" id="pdf">🖨️ Gerar PDF (A4)</button>
+      <button class="btn ind" id="pdf">🖨️ Salvar / Gerar PDF (A4)</button>
       <button class="btn sec" id="clr">Nova nota em branco</button>
     </div>
   </div>`;
@@ -812,27 +1148,20 @@ function bindNova(){
     e.oninput=()=>{
       const idx=+e.dataset.i,f=e.dataset.f;
       cur.itens[idx][f]=e.type==='number'?+e.value:e.value;
-      if(f==='d')cur.itens[idx].srvId='';
       if(f==='q'||f==='v')updateTotalsInPlace();
     };
   });
 
-  root.querySelectorAll('[data-srv]').forEach(sel=>{
-    sel.onchange=()=>{
-      const idx=+sel.dataset.srv;
-      const srv=db.servicos.find(s=>String(s.id)===sel.value);
-      if(srv){
-        cur.itens[idx].srvId=String(srv.id);
-        cur.itens[idx].d=srv.nome;
-        if(+srv.valor>0)cur.itens[idx].v=+srv.valor;
-      }else{
-        cur.itens[idx].srvId='';
-      }
-      drawNova();
+  root.querySelectorAll('[data-ms]').forEach(el=>{
+    el.onclick=e=>{
+      e.stopPropagation();
+      const [idx,field]=el.dataset.ms.split('|');
+      openMsPop(el,+idx,field);
     };
   });
+  bindChipRemovers(root);
 
-  /* Drag and Drop nos serviços */
+  /* Drag and Drop */
   let dragFrom=null;
   const rows=root.querySelectorAll('.srv-row');
   rows.forEach(row=>{
@@ -842,6 +1171,7 @@ function bindNova(){
       handle.onpointerup=()=>{row.draggable=false};
     }
     row.ondragstart=e=>{
+      closeMsPop();
       dragFrom=+row.dataset.idx;
       row.classList.add('dragging');
       e.dataTransfer.effectAllowed='move';
@@ -879,14 +1209,14 @@ function bindNova(){
   };
   $('#evOn').onchange=e=>{cur.evento.on=e.target.checked;drawNova()};
   $('#dOn').onchange=e=>{cur.desc.on=e.target.checked;drawNova()};
-  $('#add').onclick=()=>{cur.itens.push({d:'',q:1,v:0,srvId:''});drawNova()};
-  $('#editSrvBtn').onclick=()=>{show('cfg');drawCfg();setTimeout(()=>$('#srv-sec')?.scrollIntoView({behavior:'smooth'}),80)};
+  $('#add').onclick=()=>{cur.itens.push({d:'',tipos:[],formatos:[],q:1,v:0});drawNova()};
+  $('#editTagsBtn').onclick=()=>{show('cfg');drawCfg();setTimeout(()=>$('#tags-sec')?.scrollIntoView({behavior:'smooth'}),80)};
   root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
     if(cur.itens.length>1){cur.itens.splice(+b.dataset.del,1);drawNova()}
-    else toast('A nota precisa ter pelo menos 1 serviço.','wa');
+    else toast('A nota precisa ter pelo menos 1 item.','wa');
   });
-  $('#save').onclick=async()=>{await salvar();toast('Nota '+cur.num+' salva com sucesso ✓')};
-  $('#pdf').onclick=async()=>{await salvar();imprimir(cur)};
+  $('#save').onclick=async()=>{await salvar();toast('Nota '+cur.num+' salva na nuvem'+(bkpDirHandle?' e sincronizada':'')+' ✓')};
+  $('#pdf').onclick=async()=>{await salvar();await gerarPDF(cur)};
   const resetNota=()=>{cur=nova();drawNova()};
   $('#clr').onclick=resetNota;
   $('#clrTop').onclick=resetNota;
@@ -904,7 +1234,6 @@ async function salvar(){
     if(x>=0)db.notas[x]=n;else db.notas.push(n);
   }
   await persist();
-  if(autoBackup&&bkpDirHandle)syncBackupToFolder(true);
   drawLista();drawNova();
 }
 
@@ -979,11 +1308,18 @@ function drawLista(){
   });
   R.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
     cur=JSON.parse(JSON.stringify(find(b.dataset.open)));
+    cur.itens=(cur.itens||[]).map(normalizeItem);
     show('nova');drawNova();
   });
-  R.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>imprimir(find(b.dataset.pdf)));
+  R.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>gerarPDF(find(b.dataset.pdf)));
   R.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{
-    if(confirm('Excluir esta nota?')){
+    const ok=await showModal({
+      icon:'🗑️',tone:'rd',
+      title:'Excluir nota?',
+      message:'Esta ação remove a nota permanentemente da nuvem e do próximo backup.',
+      confirmText:'Sim, excluir',cancelText:'Cancelar'
+    });
+    if(ok){
       db.notas=db.notas.filter(n=>n.id!=b.dataset.rm);
       await persist();drawLista();toast('Nota excluída.');
     }
@@ -1011,7 +1347,13 @@ function drawCli(){
     persistSoon();
   });
   R.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=async()=>{
-    if(confirm('Excluir este cliente? As notas já salvas não mudam.')){
+    const ok=await showModal({
+      icon:'🗑️',tone:'rd',
+      title:'Excluir cliente?',
+      message:'O cliente será removido do cadastro. As notas já salvas não serão alteradas.',
+      confirmText:'Sim, excluir',cancelText:'Cancelar'
+    });
+    if(ok){
       db.clientes=db.clientes.filter(c=>c.id!=b.dataset.cdel);
       await persist();drawCli();toast('Cliente removido.');
     }
@@ -1024,7 +1366,7 @@ function drawCli(){
 
 /* ---- Compressão de Logo ---- */
 function processLogoFile(file){
-  if(!file||!file.type.startsWith('image/')){toast('Escolha um arquivo de imagem (PNG, JPG, WebP, SVG).','wa');return}
+  if(!file||!file.type.startsWith('image/')){toast('Escolha uma imagem (PNG, JPG, WebP ou SVG).','wa');return}
   const reader=new FileReader();
   reader.onload=()=>{
     const img=new Image();
@@ -1035,10 +1377,8 @@ function processLogoFile(file){
       w=Math.round(w*ratio);h=Math.round(h*ratio);
       const canvas=document.createElement('canvas');
       canvas.width=w;canvas.height=h;
-      const ctx=canvas.getContext('2d');
-      ctx.drawImage(img,0,0,w,h);
-      const dataUrl=canvas.toDataURL('image/png');
-      db.cfg.logo=dataUrl;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      db.cfg.logo=canvas.toDataURL('image/png');
       updateHeaderBrand();
       persist();
       drawCfg();
@@ -1074,22 +1414,38 @@ function drawCfg(){
     </div>
   </div>
 
-  <div class="card" id="srv-sec">
+  <div class="card" id="tags-sec">
     <div class="card-head">
-      <h2>🛠️ Catálogo de Serviços <span class="badge mut">${db.servicos.length} opções</span></h2>
-      <button class="btn sm" id="addSrv">+ Nova opção</button>
+      <h2>🏷️ Tipos e Formatos</h2>
     </div>
-    <p class="hint" style="margin:-8px 0 12px">Essas opções aparecem no menu suspenso ao preencher os serviços de uma nota. O valor padrão é opcional.</p>
-    ${db.servicos.length?`<div class="tbl-wrap"><table>
-      <thead><tr><th>Nome do serviço</th><th style="width:150px">Valor padrão (R$)</th><th style="width:42px"></th></tr></thead>
-      <tbody>
-      ${db.servicos.map(s=>`<tr>
-        <td><input data-sc="${s.id}" data-f="nome" placeholder="Ex.: Criação de arte / Fotografia" value="${esc(s.nome)}"></td>
-        <td><input type="number" min="0" step="0.01" data-sc="${s.id}" data-f="valor" value="${s.valor||0}"></td>
-        <td><button class="btn rd xs" data-sdel="${s.id}" title="Remover opção">✕</button></td>
-      </tr>`).join('')}
-      </tbody></table></div>`
-    :'<p class="hint">Nenhuma opção cadastrada ainda. Clique em <b>+ Nova opção</b> para criar seu menu suspenso.</p>'}
+    <p class="hint" style="margin:-8px 0 14px">Configure as opções que aparecem nos menus de seleção múltipla ao criar uma nota.</p>
+    <div class="tag-grid">
+      <div class="tag-box">
+        <h3>📌 Tipos <span class="badge edit">${db.tipos.length}</span></h3>
+        <div class="tag-list">
+          ${db.tipos.length
+            ?db.tipos.map((t,i)=>`<span class="chip tipo">${esc(t)}<button type="button" data-deltipo="${i}" title="Remover">×</button></span>`).join('')
+            :'<span class="hint">Nenhum tipo cadastrado.</span>'}
+        </div>
+        <div class="tag-add">
+          <input id="newTipo" placeholder="Ex.: motion, estático, vídeo…">
+          <button class="btn ind sm" id="addTipoBtn">+ Adicionar</button>
+        </div>
+      </div>
+
+      <div class="tag-box">
+        <h3>📐 Formatos <span class="badge">${db.formatos.length}</span></h3>
+        <div class="tag-list">
+          ${db.formatos.length
+            ?db.formatos.map((f,i)=>`<span class="chip fmt">${esc(f)}<button type="button" data-delfmt="${i}" title="Remover">×</button></span>`).join('')
+            :'<span class="hint">Nenhum formato cadastrado.</span>'}
+        </div>
+        <div class="tag-add">
+          <input id="newFmt" placeholder="Ex.: 9:16 - vertical, 3:4 - retângulo…">
+          <button class="btn sm" id="addFmtBtn">+ Adicionar</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="card">
@@ -1107,25 +1463,25 @@ function drawCfg(){
 
   <div class="card" id="bkp-sec">
     <div class="card-head">
-      <h2>☁️ Backup no OneDrive / Google Drive</h2>
+      <h2>☁️ Backup e Sincronização (OneDrive / Google Drive)</h2>
       <span class="badge mut">Último backup: ${fdt(c.lastBackup)}</span>
     </div>
-    <p class="hint" style="margin:-8px 0 6px">Suas notas já ficam salvas na nuvem da Vercel. Aqui você pode sincronizar uma cópia direto na sua pasta do <b>OneDrive</b> ou <b>Google Drive</b>.</p>
+    <p class="hint" style="margin:-8px 0 6px">Tudo salva automaticamente na nuvem (Vercel) e também na sua pasta escolhida (backup JSON + PDFs gerados). Se editar em outro dispositivo, ao abrir aqui a pasta sincroniza com os dados da nuvem.</p>
 
     <div class="bkp-grid">
       <div class="bkp-panel ${bkpDirHandle?'connected':''}">
-        <h3>📁 Sincronizar pasta (OneDrive / Drive)</h3>
+        <h3>📁 Pasta sincronizada (OneDrive / Drive)</h3>
         <p>${bkpDirHandle
-          ?`Pasta conectada: <b>${esc(bkpDirHandle.name)}</b> (salva <code>notas-backup.json</code> direto nela).`
+          ?`Pasta conectada: <b>${esc(bkpDirHandle.name)}</b> (salva <code>notas-backup.json</code> e os <b>PDFs</b> direto nela).`
           :(fsSupported
-            ?'Escolha a pasta do seu <b>OneDrive</b> ou <b>Google Drive</b> no computador. Depois, basta 1 clique para atualizar o backup lá dentro.'
+            ?'Escolha a pasta do seu <b>OneDrive</b> ou <b>Google Drive</b> no computador. Depois, backups e PDFs serão gravados automaticamente lá.'
             :'Seu navegador atual não permite gravar direto em pastas locais. Use Chrome ou Edge no PC, ou baixe o arquivo ao lado.')}</p>
         <div class="bar" style="margin-top:4px">
           ${fsSupported?`<button class="btn sm" id="pickDir">${bkpDirHandle?'🔄 Trocar pasta':'📂 Escolher pasta (OneDrive / Drive)'}</button>`:''}
           ${bkpDirHandle?'<button class="btn ind sm" id="syncNow">☁ Sincronizar agora</button>':''}
-          ${bkpDirHandle?'<button class="btn rd xs" id="unlinkDir" title="Desconectar pasta">Desconectar</button>':''}
+          ${bkpDirHandle?'<button class="btn rd xs" id="unlinkDir">Desconectar</button>':''}
         </div>
-        ${bkpDirHandle?`<label class="sw" style="margin:6px 0 0;font-size:13px"><input type="checkbox" id="autoBkpSw" ${autoBackup?'checked':''}>Backup automático ao salvar nota</label>`:''}
+        ${bkpDirHandle?`<label class="sw" style="margin:6px 0 0;font-size:13px"><input type="checkbox" id="autoBkpSw" ${autoBackup?'checked':''}>Sincronizar automaticamente ao salvar e abrir</label>`:''}
       </div>
 
       <div class="bkp-panel">
@@ -1154,21 +1510,29 @@ function drawCfg(){
   const rmBtn=$('#logoRm');
   if(rmBtn)rmBtn.onclick=()=>{db.cfg.logo='';updateHeaderBrand();persist();drawCfg();toast('Logo removido.')};
 
-  /* Bind catálogo de serviços */
-  $('#addSrv').onclick=async()=>{
-    db.servicos.push({id:Date.now(),nome:'',valor:0});
-    await persist();drawCfg();
-    const inputs=$('#v-cfg').querySelectorAll('[data-sc][data-f="nome"]');
-    if(inputs.length)inputs[inputs.length-1].focus();
+  /* Bind Tipos & Formatos */
+  const addTipo=()=>{
+    const v=$('#newTipo').value.trim();
+    if(!v)return;
+    if(!db.tipos.includes(v)){db.tipos.push(v);persist();drawCfg();toast('Tipo adicionado ✓')}
+    else toast('Esse tipo já existe.','wa');
   };
-  $('#v-cfg').querySelectorAll('[data-sc]').forEach(e=>e.oninput=()=>{
-    const s=db.servicos.find(x=>x.id==e.dataset.sc);
-    if(s)s[e.dataset.f]=e.type==='number'?+e.value:e.value;
-    persistSoon();
+  $('#addTipoBtn').onclick=addTipo;
+  $('#newTipo').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addTipo()}};
+  $('#v-cfg').querySelectorAll('[data-deltipo]').forEach(b=>b.onclick=()=>{
+    db.tipos.splice(+b.dataset.deltipo,1);persist();drawCfg();
   });
-  $('#v-cfg').querySelectorAll('[data-sdel]').forEach(b=>b.onclick=async()=>{
-    db.servicos=db.servicos.filter(s=>s.id!=b.dataset.sdel);
-    await persist();drawCfg();toast('Opção removida do catálogo.');
+
+  const addFmt=()=>{
+    const v=$('#newFmt').value.trim();
+    if(!v)return;
+    if(!db.formatos.includes(v)){db.formatos.push(v);persist();drawCfg();toast('Formato adicionado ✓')}
+    else toast('Esse formato já existe.','wa');
+  };
+  $('#addFmtBtn').onclick=addFmt;
+  $('#newFmt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addFmt()}};
+  $('#v-cfg').querySelectorAll('[data-delfmt]').forEach(b=>b.onclick=()=>{
+    db.formatos.splice(+b.dataset.delfmt,1);persist();drawCfg();
   });
 
   /* Bind dados */
@@ -1182,28 +1546,31 @@ function drawCfg(){
   if($('#pickDir'))$('#pickDir').onclick=()=>pickBackupFolder();
   if($('#syncNow'))$('#syncNow').onclick=()=>syncBackupToFolder(false);
   if($('#unlinkDir'))$('#unlinkDir').onclick=async()=>{
-    bkpDirHandle=null;await idbDel('bkpDir');drawCfg();toast('Pasta desconectada.');
+    bkpDirHandle=null;await idbDel('bkpDir');hideSyncBanner();drawCfg();toast('Pasta desconectada.');
   };
   if($('#autoBkpSw'))$('#autoBkpSw').onchange=e=>{
     autoBackup=e.target.checked;
     localStorage.setItem('notas_auto_bkp',autoBackup?'1':'0');
-    toast(autoBackup?'Backup automático ativado ✓':'Backup automático desativado.');
+    toast(autoBackup?'Sincronização automática ativada ✓':'Sincronização automática desativada.');
   };
   $('#bkpDown').onclick=()=>downloadBackup();
   $('#bkpRest').onclick=()=>$('#bkpFile').click();
   $('#bkpFile').onchange=e=>{restoreBackupFile(e.target.files[0]);e.target.value=''};
 }
 
-/* ---- PDF A4 ---- */
-function imprimir(n){
+/* ---- Montagem do HTML A4 (PDF / Impressão) ---- */
+function buildPdfHtml(n){
   const c=db.cfg,t=calc(n);
-  $('#print').innerHTML=`<div class="pg">
+  const hasTipos=n.itens.some(i=>i.tipos&&i.tipos.length);
+  const hasFmts=n.itens.some(i=>i.formatos&&i.formatos.length);
+
+  return `<div class="pg">
     <div class="top">
       <div class="brand-print">
         ${c.logo?`<img src="${c.logo}" alt="Logo">`:''}
         <div>
           <h1>${esc(c.nome)||'Seu nome'}</h1>
-          <div class="sm">${esc(c.doc)}${c.doc&&c.tel?' · ':''}${esc(c.tel)}<br>${esc(c.email)}</div>
+          <div class="sm">${esc(c.doc)}${c.doc&&c.tel?' · ':''}${esc(c.tel)}${c.email?'<br>'+esc(c.email):''}</div>
         </div>
       </div>
       <div style="text-align:right">
@@ -1214,19 +1581,39 @@ function imprimir(n){
 
     <div class="info-grid">
       <div>
-        <b>Cliente</b><br>${esc(n.cliente.nome)||'—'}<br>
-        <span class="sm">${esc(n.cliente.doc)}${n.cliente.doc?'<br>':''}${esc(n.cliente.tel)} ${esc(n.cliente.email)}</span>
+        <div class="cli-title">Cliente</div>
+        <div class="cli-name">${esc(n.cliente.nome)||'—'}</div>
+        ${n.cliente.doc?`<div class="cli-meta">${esc(n.cliente.doc)}</div>`:''}
+        ${n.cliente.tel?`<div class="cli-meta">${esc(n.cliente.tel)}</div>`:''}
+        ${n.cliente.email?`<div class="cli-meta">${esc(n.cliente.email)}</div>`:''}
       </div>
       <div style="text-align:right">
-        ${n.evento&&n.evento.on&&n.evento.nome?`<b>Evento</b><br>${esc(n.evento.nome)}<br>`:''}
-        <span class="sm">Início: ${fdate(n.ini)}<br>Término: ${fdate(n.fim)}</span>
+        ${n.evento&&n.evento.on&&n.evento.nome?`<div class="cli-title">Evento</div><div class="cli-name">${esc(n.evento.nome)}</div>`:''}
+        <div class="cli-meta">Início: ${fdate(n.ini)}</div>
+        <div class="cli-meta">Término: ${fdate(n.fim)}</div>
       </div>
     </div>
 
     <table>
-      <thead><tr><th>Serviço</th><th class="r">Qtd</th><th class="r">Valor un.</th><th class="r">Subtotal</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Descrição</th>
+          ${hasTipos?'<th>Tipo</th>':''}
+          ${hasFmts?'<th>Formatos</th>':''}
+          <th class="r">Qtd</th>
+          <th class="r">Valor un.</th>
+          <th class="r">Subtotal</th>
+        </tr>
+      </thead>
       <tbody>
-      ${n.itens.map(i=>`<tr><td>${esc(i.d)}</td><td class="r">${i.q}</td><td class="r">${brl(i.v)}</td><td class="r">${brl((+i.q||0)*(+i.v||0))}</td></tr>`).join('')}
+      ${n.itens.map(i=>`<tr>
+        <td>${esc(i.d)||'—'}</td>
+        ${hasTipos?`<td><div class="p-chips">${(i.tipos||[]).map(v=>`<span class="p-chip t">${esc(v)}</span>`).join('')}</div></td>`:''}
+        ${hasFmts?`<td><div class="p-chips">${(i.formatos||[]).map(v=>`<span class="p-chip f">${esc(v)}</span>`).join('')}</div></td>`:''}
+        <td class="r">${i.q}</td>
+        <td class="r">${brl(i.v)}</td>
+        <td class="r">${brl((+i.q||0)*(+i.v||0))}</td>
+      </tr>`).join('')}
       </tbody>
     </table>
 
@@ -1238,8 +1625,52 @@ function imprimir(n){
     ${n.obs?`<p class="sm" style="margin-top:7mm"><b>Observações:</b> ${esc(n.obs)}</p>`:''}
     ${(c.pix||c.banco)?`<div class="box"><b>Dados para pagamento</b><br>${c.pix?'PIX: '+esc(c.pix)+'<br>':''}${esc(c.banco)}</div>`:''}
   </div>`;
+}
+
+/* ---- Gerar PDF + Salvar na Pasta Sincronizada ---- */
+async function gerarPDF(n){
+  const html=buildPdfHtml(n);
+  $('#print').innerHTML=html;
+  const safeCli=(n.cliente.nome||'cliente').replace(/[\\/:*?"<>|]+/g,'').trim().slice(0,40)||'cliente';
+  const fileName=`Nota-${n.num}-${safeCli}.pdf`;
+
+  let savedToFolder=false;
+  if(bkpDirHandle && typeof window.html2pdf==='function'){
+    const granted=await ensureFolderPermission(true);
+    if(granted){
+      try{
+        toast('Gerando PDF para a pasta sincronizada…','wa');
+        const holder=document.createElement('div');
+        holder.style.position='fixed';
+        holder.style.left='-9999px';
+        holder.style.top='0';
+        holder.innerHTML=html;
+        document.body.appendChild(holder);
+        const pgEl=holder.querySelector('.pg');
+        const blob=await window.html2pdf().set({
+          margin:0,
+          filename:fileName,
+          image:{type:'jpeg',quality:0.98},
+          html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},
+          jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+        }).from(pgEl).outputPdf('blob');
+        holder.remove();
+
+        const fh=await bkpDirHandle.getFileHandle(fileName,{create:true});
+        const w=await fh.createWritable();
+        await w.write(blob);
+        await w.close();
+        savedToFolder=true;
+        toast(`PDF "${fileName}" salvo em "${bkpDirHandle.name}" ✓`);
+      }catch(e){
+        console.error(e);
+        toast('Não foi possível gravar o PDF na pasta; abrindo impressão.','wa');
+      }
+    }
+  }
+
   const old=document.title;
-  document.title=`Nota ${n.num} - ${n.cliente.nome||'cliente'}`;
+  document.title=`Nota ${n.num} - ${safeCli}`;
   window.print();
   setTimeout(()=>document.title=old,500);
 }
