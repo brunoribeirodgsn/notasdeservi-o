@@ -507,13 +507,13 @@ tr:last-child td{border-bottom:0}
   @top-left{content:""}
   @top-center{content:""}
   @top-right{content:""}
-  @bottom-left{content:""}
-  @bottom-center{
+  @bottom-left{
     content:"Sistema desenvolvido por Bruno Ribeiro";
     font-family:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif;
     font-size:8pt;
     color:#94a3b8;
   }
+  @bottom-center{content:""}
   @bottom-right{
     content:"Página " counter(page) " de " counter(pages);
     font-family:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif;
@@ -1748,7 +1748,7 @@ async function gerarPDF(n){
           pdf.setPage(p);
           pdf.setFontSize(8);
           pdf.setTextColor(148,163,184);
-          pdf.text('Sistema desenvolvido por Bruno Ribeiro',pgW/2,pgH-7,{align:'center'});
+          pdf.text('Sistema desenvolvido por Bruno Ribeiro',12,pgH-7,{align:'left'});
           pdf.text(`Página ${p} de ${totalPgs}`,pgW-12,pgH-7,{align:'right'});
         }
         const blob=pdf.output('blob');
