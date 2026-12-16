@@ -438,41 +438,74 @@ tr:last-child td{border-bottom:0}
 .hint{font-size:12.5px;color:var(--mut);margin:4px 0 0}
 
 /* Folha A4 (PDF e Impressão) */
-.pg{width:210mm;min-height:297mm;padding:14mm 15mm;background:#fff;color:#0f172a;font:10pt/1.45 "Plus Jakarta Sans","Segoe UI",Arial,sans-serif}
-.pg .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10mm;border-bottom:2.5px solid #0d9488;padding-bottom:6mm;margin-bottom:6mm}
-.pg .brand-print{display:flex;align-items:center;gap:5mm}
-.pg .brand-print img{max-height:18mm;max-width:46mm;object-fit:contain}
-.pg h1{font-size:18pt;margin:0;color:#0f172a;letter-spacing:-.02em}
-.pg .sm{font-size:9pt;color:#64748b}
-.pg .info-grid{
-  display:flex;justify-content:space-between;align-items:flex-start;gap:10mm;
-  background:#fff;border:1px solid #e2e8f0;border-radius:3.5mm;
-  padding:5mm 6mm;margin-bottom:6mm;
+.pg{
+  width:186mm;margin:0 auto;padding:0;background:#fff;color:#0f172a;
+  font:9.5pt/1.4 "Plus Jakarta Sans","Segoe UI",Arial,sans-serif;
 }
-.pg .cli-title{font-size:10pt;font-weight:700;color:#0f172a;margin-bottom:2px}
-.pg .cli-name{font-size:10.5pt;color:#0f172a;margin-bottom:3px}
-.pg .cli-meta{font-size:9.5pt;color:#64748b;line-height:1.55}
-.pg table{margin:3mm 0 6mm;border-collapse:collapse;width:100%}
-.pg th{border-bottom:1.5px solid #0f172a;color:#0f172a;padding:6px 5px;font-size:8.5pt;text-transform:uppercase;text-align:left}
-.pg td{border-bottom:1px solid #e2e8f0;padding:7px 5px;font-size:9.5pt;vertical-align:top}
-.pg .r{text-align:right}
+.pg .top{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;
+  border-bottom:2px solid #0d9488;padding-bottom:5mm;margin-bottom:5.5mm;
+}
+.pg .brand-print{display:flex;align-items:center;gap:4.5mm}
+.pg .brand-print img{max-height:17mm;max-width:44mm;object-fit:contain}
+.pg h1{font-size:17pt;margin:0;color:#0f172a;letter-spacing:-.02em}
+.pg .sm{font-size:8.8pt;color:#64748b}
+.pg .info-grid{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;
+  background:#fff;border:1px solid #e2e8f0;border-radius:3mm;
+  padding:4.5mm 5.5mm;margin-bottom:5.5mm;
+  break-inside:avoid;page-break-inside:avoid;
+}
+.pg .cli-title{font-size:9.5pt;font-weight:700;color:#0f172a;margin-bottom:2px}
+.pg .cli-name{font-size:10pt;color:#0f172a;margin-bottom:2px}
+.pg .cli-meta{font-size:9pt;color:#64748b;line-height:1.5}
+
+.pg table{
+  margin:2mm 0 5.5mm;border-collapse:collapse;width:100%;table-layout:fixed;
+  border:1px solid #e2e8f0;
+}
+.pg thead{display:table-header-group}
+.pg tr{break-inside:avoid;page-break-inside:avoid}
+.pg th{
+  background:#f8fafc;color:#334155;font-size:8pt;font-weight:700;
+  text-transform:uppercase;letter-spacing:.03em;text-align:left;
+  padding:7px 8px;
+  border-bottom:1.5px solid #cbd5e1;
+  border-right:1px solid #e8edf3;
+  white-space:nowrap;
+}
+.pg th:last-child,.pg td:last-child{border-right:0}
+.pg td{
+  padding:6.5px 8px;font-size:9pt;vertical-align:middle;color:#1e293b;
+  border-bottom:1px solid #e8edf3;
+  border-right:1px solid #eef2f6;
+  word-wrap:break-word;
+}
+.pg tbody tr:nth-child(even){background:#fafbfc}
+.pg tbody tr:last-child td{border-bottom:0}
+.pg .c{text-align:center}
+.pg .r{text-align:right;white-space:nowrap}
 .pg .p-chips{display:flex;flex-wrap:wrap;gap:3px}
 .pg .p-chip{
-  display:inline-block;padding:1.5px 6px;border-radius:4px;font-size:8pt;font-weight:600;
-  background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;
+  display:inline-block;padding:1.5px 6px;border-radius:4px;font-size:7.6pt;font-weight:600;
+  line-height:1.25;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;
 }
 .pg .p-chip.t{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}
 .pg .p-chip.f{background:#f0fdfa;color:#115e59;border-color:#99f6e4}
-.pg .tot-print{margin-top:4mm;text-align:right;font-size:10.5pt}
-.pg .tot-print .big{font-size:16pt;color:#0f766e;font-weight:800}
-.pg .box{border:1.5px solid #cbd5e1;border-left:4px solid #0d9488;border-radius:2.5mm;padding:4.5mm 5mm;margin-top:7mm;background:#f8fafc}
+.pg .tot-wrap{break-inside:avoid;page-break-inside:avoid;margin-top:4mm}
+.pg .tot-print{text-align:right;font-size:10pt;padding:2mm 0}
+.pg .tot-print .big{font-size:15.5pt;color:#0f766e;font-weight:800}
+.pg .box{
+  border:1px solid #cbd5e1;border-left:4px solid #0d9488;border-radius:2.5mm;
+  padding:4.5mm 5.5mm;margin-top:4mm;background:#f8fafc;font-size:9.5pt;
+}
 
-@page{size:A4 portrait;margin:0}
+@page{size:A4 portrait;margin:13mm 12mm}
 @media print{
-  body{background:#fff}
+  html,body{background:#fff;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body>*:not(#print){display:none!important}
-  #print{display:block}
-  .pg{margin:0}
+  #print{display:block;width:100%}
+  .pg{width:100%;margin:0;padding:0}
 }
 @media (max-width:720px){
   header{padding:10px 14px}
@@ -1595,12 +1628,20 @@ function buildPdfHtml(n){
     </div>
 
     <table>
+      <colgroup>
+        <col style="width:${hasTipos&&hasFmts?'27%':(hasTipos||hasFmts?'42%':'64%')}">
+        ${hasTipos?'<col style="width:21%">':''}
+        ${hasFmts?'<col style="width:21%">':''}
+        <col style="width:7%">
+        <col style="width:12%">
+        <col style="width:12%">
+      </colgroup>
       <thead>
         <tr>
           <th>Descrição</th>
           ${hasTipos?'<th>Tipo</th>':''}
           ${hasFmts?'<th>Formatos</th>':''}
-          <th class="r">Qtd</th>
+          <th class="c">Qtd</th>
           <th class="r">Valor un.</th>
           <th class="r">Subtotal</th>
         </tr>
@@ -1610,20 +1651,21 @@ function buildPdfHtml(n){
         <td>${esc(i.d)||'—'}</td>
         ${hasTipos?`<td><div class="p-chips">${(i.tipos||[]).map(v=>`<span class="p-chip t">${esc(v)}</span>`).join('')}</div></td>`:''}
         ${hasFmts?`<td><div class="p-chips">${(i.formatos||[]).map(v=>`<span class="p-chip f">${esc(v)}</span>`).join('')}</div></td>`:''}
-        <td class="r">${i.q}</td>
+        <td class="c">${i.q}</td>
         <td class="r">${brl(i.v)}</td>
-        <td class="r">${brl((+i.q||0)*(+i.v||0))}</td>
+        <td class="r" style="font-weight:600">${brl((+i.q||0)*(+i.v||0))}</td>
       </tr>`).join('')}
       </tbody>
     </table>
 
-    <div class="tot-print">
-      ${n.desc.on?`Subtotal: ${brl(t.sub)}<br>Desconto${n.desc.tipo==='%'?' ('+n.desc.val+'%)':''}: − ${brl(t.d)}<br>`:''}
-      <span class="big">Total: ${brl(t.total)}</span>
+    <div class="tot-wrap">
+      <div class="tot-print">
+        ${n.desc.on?`Subtotal: ${brl(t.sub)}<br>Desconto${n.desc.tipo==='%'?' ('+n.desc.val+'%)':''}: − ${brl(t.d)}<br>`:''}
+        <span class="big">Total: ${brl(t.total)}</span>
+      </div>
+      ${n.obs?`<p class="sm" style="margin-top:5mm"><b>Observações:</b> ${esc(n.obs)}</p>`:''}
+      ${(c.pix||c.banco)?`<div class="box"><b>Dados para pagamento</b><br>${c.pix?'PIX: '+esc(c.pix)+'<br>':''}${esc(c.banco)}</div>`:''}
     </div>
-
-    ${n.obs?`<p class="sm" style="margin-top:7mm"><b>Observações:</b> ${esc(n.obs)}</p>`:''}
-    ${(c.pix||c.banco)?`<div class="box"><b>Dados para pagamento</b><br>${c.pix?'PIX: '+esc(c.pix)+'<br>':''}${esc(c.banco)}</div>`:''}
   </div>`;
 }
 
@@ -1644,15 +1686,18 @@ async function gerarPDF(n){
         holder.style.position='fixed';
         holder.style.left='-9999px';
         holder.style.top='0';
+        holder.style.width='186mm';
+        holder.style.background='#fff';
         holder.innerHTML=html;
         document.body.appendChild(holder);
         const pgEl=holder.querySelector('.pg');
         const blob=await window.html2pdf().set({
-          margin:0,
+          margin:[13,12,13,12],
           filename:fileName,
           image:{type:'jpeg',quality:0.98},
           html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},
-          jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+          jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+          pagebreak:{mode:['css','legacy'],avoid:['tr','.tot-wrap','.info-grid']}
         }).from(pgEl).outputPdf('blob');
         holder.remove();
 
