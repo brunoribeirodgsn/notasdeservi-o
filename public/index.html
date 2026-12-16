@@ -447,8 +447,9 @@ tr:last-child td{border-bottom:0}
   border-bottom:2px solid #0d9488;padding-bottom:5mm;margin-bottom:5.5mm;
 }
 .pg .brand-print{display:flex;align-items:center;gap:4.5mm}
-.pg .brand-print img{max-height:17mm;max-width:44mm;object-fit:contain}
-.pg h1{font-size:17pt;margin:0;color:#0f172a;letter-spacing:-.02em}
+.pg .brand-print img{max-height:19mm;max-width:44mm;object-fit:contain}
+.pg h1{font-size:17.5pt;margin:0 0 3px;color:#0f172a;letter-spacing:-.02em;line-height:1.15}
+.pg .own-line{font-size:9pt;color:#334155;line-height:1.48}
 .pg .sm{font-size:8.8pt;color:#64748b}
 .pg .info-grid{
   display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;
@@ -571,7 +572,7 @@ const DEFAULT_TIPOS=['estático','vídeo','motion','arte impressa','identidade v
 const DEFAULT_FORMATOS=['9:16 - vertical','3:4 - retângulo','1:1 - quadrado','16:9 - horizontal','4:5 - feed','Arte Impressa'];
 
 let db={
-  cfg:{nome:'',doc:'',tel:'',email:'',pix:'',banco:'',next:1,logo:'',lastBackup:''},
+  cfg:{nome:'',end1:'',end2:'',doc:'',tel:'',email:'',pix:'',pixBanco:'',pixTitular:'',banco:'',next:1,logo:'',lastBackup:''},
   notas:[],
   clientes:[],
   tipos:[...DEFAULT_TIPOS],
@@ -846,7 +847,7 @@ function normalizeItem(i){
 }
 function normalizeDb(d){
   const out=d&&typeof d==='object'?d:{};
-  out.cfg=Object.assign({nome:'',doc:'',tel:'',email:'',pix:'',banco:'',next:1,logo:'',lastBackup:''},out.cfg||{});
+  out.cfg=Object.assign({nome:'',end1:'',end2:'',doc:'',tel:'',email:'',pix:'',pixBanco:'',pixTitular:'',banco:'',next:1,logo:'',lastBackup:''},out.cfg||{});
   out.notas=Array.isArray(out.notas)?out.notas.map(n=>({...n,itens:Array.isArray(n.itens)?n.itens.map(normalizeItem):[normalizeItem({})]})):[];
   out.clientes=Array.isArray(out.clientes)?out.clientes:[];
   out.tipos=Array.isArray(out.tipos)?out.tipos:[...DEFAULT_TIPOS];
@@ -1484,13 +1485,21 @@ function drawCfg(){
   <div class="card">
     <div class="card-head"><h2>🏢 Seus dados (aparecem no PDF)</h2></div>
     <div class="g">
-      ${F('nome','Nome / Empresa','text','Sua empresa ou nome')}
-      ${F('doc','CPF/CNPJ','text','00.000.000/0001-00')}
+      ${F('nome','Nome / Empresa','text','Ex.: Bruno Ribeiro Designer')}
+      ${F('end1','Endereço (Rua, nº, bairro)','text','Ex.: Rua Waldemar Vieira da Rosa - nº 242 - Governador Portela')}
+      ${F('end2','Cidade, Estado e CEP','text','Ex.: Miguel Pereira - Rio de Janeiro - CEP: 26900-000')}
+      ${F('doc','CNPJ / CPF','text','Ex.: 53.270.802/0001-88')}
       ${F('tel','Telefone','text','(00) 00000-0000')}
       ${F('email','E-mail','text','contato@email.com')}
-      ${F('pix','Chave PIX','text','Chave PIX')}
-      ${F('banco','Dados bancários','text','Banco, agência, conta')}
       ${F('next','Próximo número de nota','number')}
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <h3 style="margin:0 0 12px;font-size:14.5px;color:var(--ink)">💳 Dados para pagamento (PIX / Banco)</h3>
+    <div class="g">
+      ${F('pix','Chave PIX','text','CPF, CNPJ, e-mail, telefone ou chave aleatória')}
+      ${F('pixBanco','Banco do PIX','text','Ex.: Nubank, Inter, Itaú, Bradesco…')}
+      ${F('pixTitular','Nome do titular','text','Nome completo ou razão social do titular')}
+      ${F('banco','Outros dados bancários (opcional)','text','Agência, conta…')}
     </div>
   </div>
 
@@ -1597,13 +1606,20 @@ function buildPdfHtml(n){
   const hasTipos=n.itens.some(i=>i.tipos&&i.tipos.length);
   const hasFmts=n.itens.some(i=>i.formatos&&i.formatos.length);
 
+  const docRaw=(c.doc||'').trim();
+  const docLabel=docRaw?(/^(cnpj|cpf)\s*:/i.test(docRaw)?docRaw:(docRaw.replace(/\D/g,'').length===11?'CPF: ':'CNPJ: ')+docRaw):'';
+  const hasPay=c.pix||c.pixBanco||c.pixTitular||c.banco;
+
   return `<div class="pg">
     <div class="top">
       <div class="brand-print">
         ${c.logo?`<img src="${c.logo}" alt="Logo">`:''}
         <div>
           <h1>${esc(c.nome)||'Seu nome'}</h1>
-          <div class="sm">${esc(c.doc)}${c.doc&&c.tel?' · ':''}${esc(c.tel)}${c.email?'<br>'+esc(c.email):''}</div>
+          ${c.end1?`<div class="own-line">${esc(c.end1)}</div>`:''}
+          ${c.end2?`<div class="own-line">${esc(c.end2)}</div>`:''}
+          ${docLabel?`<div class="own-line">${esc(docLabel)}</div>`:''}
+          ${(c.tel||c.email)?`<div class="sm" style="margin-top:2px">${esc(c.tel)}${c.tel&&c.email?' · ':''}${esc(c.email)}</div>`:''}
         </div>
       </div>
       <div style="text-align:right">
@@ -1664,7 +1680,13 @@ function buildPdfHtml(n){
         <span class="big">Total: ${brl(t.total)}</span>
       </div>
       ${n.obs?`<p class="sm" style="margin-top:5mm"><b>Observações:</b> ${esc(n.obs)}</p>`:''}
-      ${(c.pix||c.banco)?`<div class="box"><b>Dados para pagamento</b><br>${c.pix?'PIX: '+esc(c.pix)+'<br>':''}${esc(c.banco)}</div>`:''}
+      ${hasPay?`<div class="box">
+        <b>Dados para pagamento</b><br>
+        ${c.pix?`<b>PIX:</b> ${esc(c.pix)}<br>`:''}
+        ${c.pixBanco?`<b>Banco:</b> ${esc(c.pixBanco)}<br>`:''}
+        ${c.pixTitular?`<b>Titular:</b> ${esc(c.pixTitular)}<br>`:''}
+        ${c.banco?`${esc(c.banco)}`:''}
+      </div>`:''}
     </div>
   </div>`;
 }
