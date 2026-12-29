@@ -1,26 +1,60 @@
 const crypto = require('crypto');
-const token = () => crypto.createHmac('sha256', process.env.SESSION_SECRET || '').update(process.env.APP_PASSWORD || '').digest('hex');
+const { neon } = require('@neondatabase/serverless');
+
+const token = () =>
+  crypto
+    .createHmac('sha256', process.env.SESSION_SECRET || '')
+    .update(process.env.APP_PASSWORD || '')
+    .digest('hex');
+
 const isAuthed = (req) => {
   const m = (req.headers.cookie || '').match(/(?:^|; )s=([a-f0-9]{64})/);
   if (!m || !process.env.APP_PASSWORD || !process.env.SESSION_SECRET) return false;
   return crypto.timingSafeEqual(Buffer.from(m[1]), Buffer.from(token()));
 };
-// Supabase (acesso só pelo servidor, com a chave service_role das variáveis da Vercel)
-const SB = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const H = () => ({ apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' });
-const getDb = async () => {
-  const r = await fetch(`${SB}/rest/v1/notas_db?id=eq.main&select=data`, { headers: H() });
-  if (!r.ok) throw new Error('get');
-  const rows = await r.json();
+
+let _sql = null;
+let _ready = false;
+
+function getSql() {
+  if (!_sql) {
+    const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+    if (!url) throw new Error('DATABASE_URL não configurada');
+    _sql = neon(url);
+  }
+  return _sql;
+}
+
+async function ensureTable() {
+  if (_ready) return;
+  const sql = getSql();
+  await sql`
+    CREATE TABLE IF NOT EXISTS notas_db (
+      id TEXT PRIMARY KEY,
+      data JSONB NOT NULL,
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `;
+  _ready = true;
+}
+
+async function getDb() {
+  await ensureTable();
+  const sql = getSql();
+  const rows = await sql`SELECT data FROM notas_db WHERE id = 'main' LIMIT 1`;
   return rows[0] ? rows[0].data : null;
-};
-const setDb = async (data) => {
-  const r = await fetch(`${SB}/rest/v1/notas_db?on_conflict=id`, {
-    method: 'POST',
-    headers: { ...H(), Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify({ id: 'main', data, updated_at: new Date().toISOString() }),
-  });
-  if (!r.ok) throw new Error('set');
-};
+}
+
+async function setDb(data) {
+  await ensureTable();
+  const sql = getSql();
+  const payload = JSON.stringify(data);
+  await sql`
+    INSERT INTO notas_db (id, data, updated_at)
+    VALUES ('main', ${payload}::jsonb, NOW())
+    ON CONFLICT (id)
+    DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()
+  `;
+}
+
 module.exports = { crypto, token, isAuthed, getDb, setDb };
