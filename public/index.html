@@ -1721,22 +1721,24 @@ async function gerarPDF(n){
   if(bkpDirHandle && typeof window.html2pdf==='function'){
     const granted=await ensureFolderPermission(true);
     if(granted){
+      let holder=null,cover=null;
       try{
         toast('Gerando PDF para a pasta sincronizada…','wa');
-        const holder=document.createElement('div');
-        holder.style.position='fixed';
-        holder.style.left='-9999px';
-        holder.style.top='0';
-        holder.style.width='186mm';
-        holder.style.background='#fff';
+        cover=document.createElement('div');
+        cover.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px';
+        cover.textContent='Gerando PDF para sua pasta sincronizada…';
+        holder=document.createElement('div');
+        holder.style.cssText='position:fixed;top:0;left:0;z-index:99;width:186mm;background:#fff;pointer-events:none';
         holder.innerHTML=html;
         document.body.appendChild(holder);
+        document.body.appendChild(cover);
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
         const pgEl=holder.querySelector('.pg');
         const worker=window.html2pdf().set({
           margin:[13,12,16,12],
           filename:fileName,
           image:{type:'jpeg',quality:0.98},
-          html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},
+          html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:pgEl.scrollWidth||703},
           jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
           pagebreak:{mode:['css','legacy'],avoid:['tr','.tot-wrap','.info-grid']}
         }).from(pgEl).toPdf();
@@ -1752,7 +1754,7 @@ async function gerarPDF(n){
           pdf.text(`Página ${p} de ${totalPgs}`,pgW-12,pgH-7,{align:'right'});
         }
         const blob=pdf.output('blob');
-        holder.remove();
+        holder.remove();cover.remove();holder=null;cover=null;
 
         const fh=await bkpDirHandle.getFileHandle(fileName,{create:true});
         const w=await fh.createWritable();
@@ -1761,6 +1763,8 @@ async function gerarPDF(n){
         savedToFolder=true;
         toast(`PDF "${fileName}" salvo em "${bkpDirHandle.name}" ✓`);
       }catch(e){
+        if(holder)holder.remove();
+        if(cover)cover.remove();
         console.error(e);
         toast('Não foi possível gravar o PDF na pasta; abrindo impressão.','wa');
       }
